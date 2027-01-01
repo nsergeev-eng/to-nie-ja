@@ -105,7 +105,7 @@ function room(place,from,first){S.place=place;S.mx=place==='bank'?CFG.bankMonety
  S.ballAt=first?from+38:R()<CFG.ball*(1-.45*cl(S.t/150,0,1))?from+rr(25,185):1e9;
  S.butterAt=R()<CFG.butter?from+rr(first?55:40,170):1e9;
  // zakręty, esy i zjazdy w losowej kolejności
- S.evs=[];let e=from+(first?46:34),pv='';while(e<S.end-62){const q=R();let k=q<.37?'turn':q<.555?'s':'slide';if(k===pv&&k!=='turn')k='turn';pv=k;const l={turn:36,s:62,slide:44}[k];if(e+l>S.end-22)break;S.evs.push({k,a:e,b:e+l,dir:R()<.5?-1:1});e+=l+rr(21,34)}
+ S.evs=[];let e=from+(first?46:34),pv='';while(e<S.end-62){const q=R();let k=q<.42?'turn':q<.5?'s':'slide';if(k===pv&&k!=='turn')k='turn';pv=k;const l={turn:36,s:62,slide:44}[k];if(e+l>S.end-22)break;S.evs.push({k,a:e,b:e+l,dir:R()<.5?-1:1});e+=l+rr(28,46)}
  S.walls=S.walls.filter(w=>w.b>S.d-22);S.walls.push({a:first?from-40:from,b:S.end,p:place})}
 // zjeżdżalnia: tylko tanie, lekkie rzeczy w falującym rządku, a na dole góra do rozbicia
 // lot nad zoo: monety w falującej wstędze, obok balony, banany od małp i żyrafy w kapeluszach. Nic nie hamuje.
@@ -384,7 +384,7 @@ function step(dt){if(!(dt>0))return;vo=Math.max(0,vo-dt*110);if(state==='menu'){
  for(const e of[S.ev])if(e?.k==='slide'&&R()<dt*16)puff(S.x+rr(-.8,.8),.2,-S.d+1,1);
  S.spc=damp(S.spc||0,spi?spi.dir*.55:0,3,dt);S.curve=cv0+S.spc;S.spd=damp(S.spd||0,spi?.75:0,3,dt);S.dip=ev?.k==='slide'?Math.sin((S.d-ev.a)/(ev.b-ev.a)*3.14):S.spd;if(spi&&R()<dt*16)puff(S.x+rr(-.8,.8),.2,-S.d+1,1);
  const near=S.evs.find(e=>S.d>e.a-16&&S.d<e.b);const pre=near?cl((S.d-near.a+16)/22,0,1)*cl((near.b-S.d)/14,0,1):0;const nd=near&&near.k!=='slide'?near.dir*(near.k==='s'&&S.d>near.a+(near.b-near.a)*.4?-1:1):0;if(S.sky){S.ft+=dt;const u=S.ft,e=S.end-S.d;S.fy=-1.9*Math.sin(cl((u-.35)/.75,0,1)*3.14)+.9*ease((u-1)/.8)*ease(e/22)+Math.sin(u*1.9)*.25*ease(u-1);S.alt=mixf(3.2,8,ease((u-.2)/1.8))-4.2*ease((34-e)/34);const fk=Math.floor(u*2.5);if(fk!==S.fk){S.fk=fk;snd.flap()}}else S.fy=damp(S.fy||0,0,9,dt);
- const sf=S.spi?cl((S.spi.b-S.d)/40,0,1):0;bend.value.x=damp(bend.value.x,sf?S.spi.dir*.021*sf:S.sky?Math.sin(S.ft*.55)*.004:nd*.0193*pre,sf?2.5:4.5,dt);bend.value.y=damp(bend.value.y,sf?-.0125*sf:S.sky?-.0045:near?.k==='slide'?-.0135*pre:-.0012,sf?2.5:5,dt);
+ const sf=S.spi?cl((S.spi.b-S.d)/40,0,1):0;bend.value.x=damp(bend.value.x,sf?S.spi.dir*.021*sf:S.sky?Math.sin(S.ft*.55)*.004:nd*.0125*pre,sf?2.5:3,dt);bend.value.y=damp(bend.value.y,sf?-.0125*sf:S.sky?-.0045:near?.k==='slide'?-.0135*pre:-.0012,sf?2.5:5,dt);
  if(rum&&ac)rum.gain.value=sndOn?.1+.9*cl(1-S.gap/7,0,1):0;
  if(S.gap<=.15)die();
  bitsStep(dt)}
@@ -455,12 +455,12 @@ let shT=0,shS=0;let DT=0;function view(dt){const CU=state==='cut'||state==='menu
  const land=cam.aspect>1?1:0,nk=widok*(1-(S.cs||0)),ky=mixf(9.6,land?6.5:7,nk),kz=mixf(13.2,land?11.6:11,nk);
  if(CU){const q=ease((cut.t-FALL-.13)/.7);cp.set(mixf(.1,0,q),mixf(4.3,widok?ky:8.4,q),mixf(land?11.5:13,widok?kz:12.8,q));ct.set(mixf(.15,0,q),mixf(land?3.1:2.6,1.3,q),mixf(1,-4,q));CP.copy(cp);CL.copy(ct)}
  else if(state==='over'&&S.over>.3){cp.set(0,heapH()+2.5,z+(land?9:10.5));ct.set(0,heapH()+(land?-.6:-2.6),z);const k=1-Math.exp(-5*dt);CP.lerp(cp,k);CL.lerp(ct,k)}
- else{const rg=S.rg=damp(S.rg||0,S.ride>0?1:0,5,dt),dp=S.dip||0;cp.set(S.x*mixf(.42,.66,nk),ky+rg*mixf(.9,.7,nk)-dp*mixf(1.2,.6,nk),z+kz+rg*1);ct.set(S.x*mixf(.34,.6,nk)+(S.curve||0)*mixf(1.9,1.4,nk),mixf(1,land?1.9:1.1,nk)-dp*.4,z-mixf(5.6,land?6.5:5.5,nk));{const q=S.cs=damp(S.cs||0,S.sky?1:0,2.5,dt);cp.y+=(S.fy||0)*.4-q*1.3;cp.z+=q*.8;ct.y+=q*1.2+(S.fy||0)*.3}const k=T0<.9?1-Math.exp(-7*dt):1;const oz=CP.z;CP.lerp(cp,k);CL.lerp(ct,k);if(T0<.9){CP.z=mixf(oz-(S.cur||0)*dt,cp.z,1-Math.exp(-7*dt));CL.z=mixf(CL.z,ct.z,.4)}}
- shake*=Math.exp(-6*dt);shT+=dt;shS=damp(shS,Math.min(shake,.3),30,dt);cam.position.copy(CP).add(VS.set(Math.sin(shT*47)*shS*.55,Math.sin(shT*61+1)*shS*.8,0));cam.up.set(Math.sin((S.curve||0)*.12+(S.cs||0)*cl((S.vx||0)*.012,-.09,.09)),1,0);cam.lookAt(CL);
+ else{const rg=S.rg=damp(S.rg||0,S.ride>0?1:0,5,dt),dp=S.dip||0;cp.set(S.x*mixf(.42,.66,nk),ky+rg*mixf(.9,.7,nk)-dp*mixf(1.2,.6,nk),z+kz+rg*1);ct.set(S.x*mixf(.34,.6,nk)+(S.curve||0)*mixf(1.9,.7,nk),mixf(1,land?1.9:1.1,nk)-dp*.4,z-mixf(5.6,land?6.5:5.5,nk));{const q=S.cs=damp(S.cs||0,S.sky?1:0,2.5,dt);cp.y+=(S.fy||0)*.4-q*1.3;cp.z+=q*.8;ct.y+=q*1.2+(S.fy||0)*.3}const k=T0<.9?1-Math.exp(-7*dt):1;const oz=CP.z;CP.lerp(cp,k);CL.lerp(ct,k);if(T0<.9){CP.z=mixf(oz-(S.cur||0)*dt,cp.z,1-Math.exp(-7*dt));CL.z=mixf(CL.z,ct.z,.4)}}
+ shake*=Math.exp(-6*dt);shT+=dt;shS=damp(shS,Math.min(shake,.3),30,dt);cam.position.copy(CP).add(VS.set(Math.sin(shT*47)*shS*.55,Math.sin(shT*61+1)*shS*.8,0));cam.up.set(Math.sin((S.curve||0)*mixf(.07,.02,nk)+(S.cs||0)*cl((S.vx||0)*.012,-.09,.09)),1,0);cam.lookAt(CL);
  sun.position.set(-7,17,z+5);sun.target.position.set(0,0,z-4);
  $('hud').style.opacity=CU||$('end').classList.contains('on')||state==='over'&&S.over>.8?0:1;drawHud();zadBieg();popStep(dt);{const q=state==='run'?cl(1-S.gap/3,0,1)*.9:0,d=$('danger');d.style.opacity=q;d.style.visibility=q>.01?'visible':'hidden'}$('hint').style.opacity=state==='run'&&S.hint>0&&!S.moved?1:0;nope=Math.max(0,nope-dt);$('tap').style.opacity=state==='run'&&S.tip>0&&S.balls?1:0;
  // szerszy obraz przy większej prędkości
- const fk=state==='run'?cl(((S.cur||S.v)/S.v-1)*26,0,9):0;S.fov=damp(S.fov||0,fk,5,dt);cam.fov=baseFov+S.fov;cam.updateProjectionMatrix();
+ const fk=state==='run'?cl(((S.cur||S.v)/S.v-1)*26,0,widok?5:9):0;S.fov=damp(S.fov||0,fk,5,dt);cam.fov=baseFov+S.fov;cam.updateProjectionMatrix();
  ren.render(sc,cam)}
 const FC=new T.Color,RC=new T.Color('#ff9aa8'),AC=new T.Color('#ff7a6e');
 // rzeczy, które wpadają między kamerę a Tobo, maleją, żeby zawsze było go widać
