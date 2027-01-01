@@ -8,8 +8,8 @@ const $=i=>document.getElementById(i),R=Math.random,rr=(a,b)=>a+(b-a)*R(),pick=a
 const CFG={
  speed:12.5,speedMax:29,speedUp:.085,      // prędkość słonia: start, maksimum, przyrost na sekundę
  // lawina: gapRest = zwykła odległość (na początku i po 110 s), bigPull i hardPull = o ile metrów zbliża ją duża rzecz i zderzenie,
- // recover = ile metrów na sekundę słoń odrabia, gdy nie popełnia błędów, danger = poniżej tej odległości drugie zderzenie kończy rundę
- gapStart:2.3,gapRest:[5.7,2.55],gapRide:7,bigPull:.95,hardTo:1.5,recover:[1.25,.13],recoverWait:.9,danger:2.7,
+ // recover = ile metrów na sekundę słoń odrabia, gdy nie popełnia błędów, szansa = przez ile sekund po zderzeniu kolejne kończy rundę (na początku i po 110 s). Pierwsze zderzenie nigdy nie kończy rundy.
+ gapStart:2.3,gapRest:[5.7,2.55],gapRide:7,bigPull:.95,hardTo:1.5,recover:[1.25,.13],recoverWait:.9,szansa:[5,8],
  bigSlow:.62,bigTime:.3,hardSlow:.25,hardTime:.5, // chwilowe zwolnienie słonia
  combo2:45,combo3:150,comboTime:2,rush:9,   // po ilu trafieniach x2 i x3, po ilu sekundach przerwy mnożnik spada, ile sekund trwa x3 (potem licznik rusza od zera)
  rideTime:10,rideSpeed:1.3,rideW:1.55,ballMax:3,ball:.2, // kula do kręgli: czas jazdy, prędkość, szerokość, ile można mieć, szansa na kulę w jednym miejscu
@@ -63,7 +63,7 @@ const sc=new T.Scene,cam=new T.PerspectiveCamera(60,1,.3,110);sc.fog=new T.Fog('
 {const p=new T.PMREMGenerator(ren);sc.environment=p.fromScene(new RoomEnvironment,.05).texture;sc.environmentIntensity=.5;p.dispose()}
 sc.add(new T.HemisphereLight('#ffeed8','#c08f8a',1.15));
 const sun=new T.DirectionalLight('#ffdca8',2.5);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-11,right:11,top:20,bottom:-14,near:1,far:46});sun.shadow.bias=-.0008;sun.shadow.normalBias=.05;sun.shadow.radius=4;sc.add(sun,sun.target);
-let dpr=Math.min(devicePixelRatio||1,2);try{dpr=Math.min(dpr,+localStorage.getItem('tnj-ostrosc')||2)}catch{}
+let dpr=Math.min(devicePixelRatio||1,2);try{dpr=Math.min(dpr,+localStorage.getItem('tnj-ostrosc2')||2)}catch{}
 // widok: 1 = niska kamera i korytarz z dachem, 0 = dawny widok z góry
 let widok=1;try{widok=localStorage.getItem('tnj-widok')==='0'?0:1}catch{}
 let baseFov=60;function fit(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(dpr);ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=baseFov=cl(2*Math.atan(9/(32*cam.aspect))*57.3,widok?50:40,66);cam.updateProjectionMatrix()}addEventListener('resize',fit);
@@ -100,7 +100,7 @@ try{best=+localStorage.getItem('tnj-rekord')||0;coins=+localStorage.getItem('tnj
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 // Wszystkie monety zarobione od początku, także te już wydane. Od nich zależy trudność, więc zakupy nie cofają gracza do łatwej gry.
 function zarob(m){coins+=m;lacznie+=m;save('tnj-monety',coins);save('tnj-lacznie',lacznie)}
-function reset(){const nw=1-cl(lacznie/CFG.nowyDo,0,1);S={nw,u:0,d:0,x:0,tx:0,vx:0,t:0,v:CFG.speed*(1-CFG.nowy.start*nw),gap:CFG.gapStart,spin:0,ang:0,dizzy:0,pull:0,safe:0,boost:0,punch:0,slow:0,slowK:1,combo:0,ct:0,sum:0,shown:0,balls:0,ride:0,hop:0,roll:0,tip:0,zd:0,dz:0,kz:0,pz:0,dr:[],kl:0,klT:0,zac:0,place:'sklep',next:0,end:0,lane:2,row:0,curve:0,ev:null,evs:[],phase:0,bz:0,mx:1,wolno:0,byl:['sklep'],muz:0,alarm:0,still:0,sx:0,rush:0,rushN:0,rides:0,clean:0,cleanMax:0,count:{},bonk:0,sign:0,hint:3.2,near:0,over:0,rooms:1,bumpT:0,walls:[],W:{n:3,N:3,g:pick([1,3])}};zadNowe();items=[];bits=[];dust=[];pops.forEach(p=>p.e.remove());pops=[];bend.value.set(0,0);hideGate();room('sklep',0,1);drawHud(1)}
+function reset(){const nw=1-cl(lacznie/CFG.nowyDo,0,1);S={nw,u:0,d:0,x:0,tx:0,vx:0,t:0,v:CFG.speed*(1-CFG.nowy.start*nw),gap:CFG.gapStart,spin:0,ang:0,dizzy:0,pull:0,safe:0,boost:0,punch:0,slow:0,slowK:1,combo:0,ct:0,sum:0,shown:0,balls:0,ride:0,hop:0,roll:0,tip:0,zd:0,dz:0,kz:0,pz:0,dr:[],kl:0,klT:0,zac:0,place:'sklep',next:0,end:0,lane:2,row:0,curve:0,ev:null,evs:[],phase:0,bz:0,mx:1,wolno:0,byl:['sklep'],muz:0,alarm:0,still:0,sx:0,rush:0,rushN:0,rides:0,clean:0,cleanMax:0,count:{},bonk:0,sign:0,hint:3.2,groza:0,near:0,over:0,rooms:1,bumpT:0,walls:[],W:{n:3,N:3,g:pick([1,3])}};zadNowe();items=[];bits=[];dust=[];pops.forEach(p=>p.e.remove());pops=[];bend.value.set(0,0);hideGate();room('sklep',0,1);drawHud(1)}
 function room(place,from,first){S.place=place;S.mx=place==='bank'?CFG.bankMonety:1;S.wolno=0;S.alarm=0;S.tronAt=1e9;if(place==='muzeum'){if(!S.muz&&(!tronBył||R()<.5))S.tronAt=from+rr(70,120);S.muz=1}S.start=from;S.spi=null;if(S.sky)S.fy+=.5;S.sky=0;if(S.keep){S.ride=S.keep;S.rt=S.keep=0}if(place==='lot'){S.end=from+CFG.lot;S.sky=1;S.ft=0;S.trab=0;S.flN=0;S.zooN=Math.floor(R()*7);S.y0=S.ride>0?1.43:-.5;S.ph0=rr(0,6);S.antN=from+30;S.side=1;S.next=from+17;S.keep=S.ride>1?S.ride:0;S.ride=S.hop=S.spin=S.ang=S.dizzy=S.pull=0;S.evs=[];S.ballAt=S.butterAt=1e9;return}if(place==='zjezd'){S.end=from+CFG.zjezd[0];S.spi={a:from+3,b:from+CFG.zjezd[1],dir:R()<.5?-1:1,ph:rr(0,6),pile:0};S.next=from+14;S.evs=[];S.ballAt=S.butterAt=1e9;S.walls=S.walls.filter(w=>w.b>S.d-22);S.walls.push({a:from,b:S.end,p:place});return}S.end=from+CFG.section;S.next=from+(first?22:15);S.wallNext=from+(first?-16:1);S.bigNext=S.next+18;S.hardNext=S.next+(first?45:12);
  S.ballAt=first?from+38:R()<CFG.ball*(1-.45*cl(S.t/150,0,1))?from+rr(25,185):1e9;
  S.butterAt=R()<CFG.butter?from+rr(first?55:40,170):1e9;
@@ -209,7 +209,7 @@ function popup(t,x,y){while(pops.length>1)pops.shift().e.remove();for(const p of
 function hit(it){const I=ITEMS[it.t],ride=S.ride>0||S.hop>0,z=-it.d;
  if(it.t==='ball'){S.kz++;it.on=0;S.punch=.6;snd.ball();flash(it.x,1.2,z+.5,4);if(S.balls<CFG.ballMax){S.balls++;if(!rode)S.tip=5}else{gain(50,'Kula');popup('+'+S.last+' zł',it.x,2.6)}return}
  if(it.t==='butter'&&!ride){it.on=0;S.spin=CFG.spinTime;S.combo++;S.ct=CFG.comboTime;gain(5,'Masło');snd.slip();S.punch=1;for(let i=0;i<7;i++)bits.push({k:'smear',x:it.x+rr(-.5,.5),y:.3,z:z-rr(0,6),vx:0,vy:0,vz:0,rx:0,ry:rr(0,6),rz:0,w:0,w2:0,s:rr(.6,1.3),t:0,flat:1});return}
- if(I.k==='H'&&!ride&&!(S.spin>0)){S.zd++;S.ost=['zderzenie: '+it.t,S.t];S.tx=S.x+Math.sign(S.x-it.x||1)*1.55;it.cool=1;if(S.gap-S.pull<CFG.danger)S.pull=S.gap+1;else S.pull=Math.max(S.pull,S.gap-CFG.hardTo);S.safe=CFG.recoverWait;freeze(.06);S.slow=CFG.hardTime;S.slowK=CFG.hardSlow;S.combo=S.ct=S.rush=0;S.bonk=.9;S.bumpT=.35;hitFx(1);snd.bonk();puff(S.x,1.2,-S.d-1,1.6);return}
+ if(I.k==='H'&&!ride&&!(S.spin>0)){if(S.bonk>0){it.cool=1;return}S.zd++;S.ost=['zderzenie: '+it.t,S.t];S.tx=S.x+Math.sign(S.x-it.x||1)*1.55;it.cool=1;if(S.t<S.groza&&S.gap-S.pull<2.7)S.pull=S.gap+1;else S.pull=Math.max(0,S.gap-CFG.hardTo);S.groza=S.t+mixf(...CFG.szansa,cl(S.u/110,0,1));S.safe=CFG.recoverWait;freeze(.06);S.slow=CFG.hardTime;S.slowK=CFG.hardSlow;S.combo=S.ct=S.rush=0;S.bonk=.9;S.bumpT=.35;hitFx(1);snd.bonk();puff(S.x,1.2,-S.d-1,1.6);return}
  it.on=0;if(ride)S.rk=(S.rk||0)+1;else{S.combo++;S.ct=CFG.comboTime}
  if(I.eks&&!S.alarm&&S.place==='muzeum'){S.alarm=.01;S.syr=0}
  if(it.t==='tron'){bonus(990,I.n,it.x);pops.at(-1).e.classList.add('duza');S.punch=1;ring=1;freeze(.06);hitFx(1.2);snd.crash(1);snd.win();flash(it.x,1.5,z+.6,6);burst(it.x,1.2,z,I.s,8);if(!tronBył){tronBył=1;save('tnj-krzeslo',1)}return}
@@ -297,7 +297,7 @@ async function wyslij(){if(wysyla||!kol.length||!zbiera())return;wysyla=1;const 
 function runda(koniec){if(!zbiera()||S.zap||S.t<1)return;S.zap=1;rundy++;save('tnj-rundy',rundy);const c=S.count,il=k=>c[k]?.[0]||0,o1=x=>Math.round(x*10)/10;
  zapisz('runda',{koniec,nr_rundy:rundy,czas_s:o1(S.t),straty_zl:S.sum,rekord_przed:best,monety_lacznie:lacznie,monety_z_zadan:S.zm||0,latwiej:o1(S.nw),miejsce:S.place,miejsc:S.rooms,dystans_m:Math.round(S.d),zderzenia:S.zd,duze_rzeczy:S.dz,kule_zebrane:S.kz,kule_uzyte:S.rides,maslo:il('Masło'),mnoznik_x3:S.rushN,bez_zderzenia_s:o1(S.cleanMax),
   drzwi:S.dr,drzwi_wybor:S.dr.map(q=>q.wybor),zadania:zad.l.map(t=>({zadanie:t.k,poziom:t.p+1,zrobione:!!t.ok})),zadania_zrobione:zad.l.filter(t=>t.ok).length,przedmioty:Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v[0]])),przedmiotow:Object.values(c).reduce((a,v)=>a+v[0],0),
-  efekty:['malo','srednio','duzo'][fx],dzwiek:sndOn?musOn?'pelny':'efekty':'nic',pauzy:S.pz,klatki_na_s:S.klT>1?Math.round(S.kl/S.klT):0,zaciecia:S.zac,widok:widok?'nowy':'dawny',ostrosc:o1(dpr)})}
+  efekty:['malo','srednio','duzo'][fx],dzwiek:sndOn?musOn?'pelny':'efekty':'nic',pauzy:S.pz,klatki_na_s:S.klT>1?Math.round(S.kl/S.klT):0,zaciecia:S.zac,widok:widok?'nowy':'dawny',ostrosc:o1(dpr),limit_telefonu:!!staly})}
 // ================= ZADANIA =================
 // Zawsze są trzy, każde na jedną rundę. Zrobione od razu daje monety, a w następnej rundzie zastępuje je nowe.
 // [obrazek, nazwa, cele na trzech poziomach, skąd brać postęp]
@@ -485,11 +485,12 @@ const seg=(id,get,set)=>{const b=[...$(id).children],u=()=>b.forEach((x,i)=>x.se
 
 // ================= PĘTLA =================
 // avg: średni czas klatki. Krok gry jest wygładzony, więc pojedyncza spóźniona klatka nie szarpie obrazem.
-let avg=1/60,sdt=1/60,debt=0,slowN=0,light=0,fc=0;function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;if(paused||document.hidden||window.tnjStop){if(mg)mg.gain.value=0;return}
+let avg=1/60,sdt=1/60,debt=0,slowN=0,light=0,fc=0,proba=null,staly=0;function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;if(paused||document.hidden||window.tnjStop){if(mg)mg.gain.value=0;return}
  if(!(raw>0))return; // pierwsza klatka po pauzie może mieć zerową długość
  const rd=Math.min(.05,raw);if(state==='run'&&raw<1){S.kl++;S.klT+=raw;if(raw>.05)S.zac++}if(raw<.1){avg+=(rd-avg)*.04;slowN=avg>.0195?slowN+1:0}
- // jeśli telefon stale nie nadąża: najpierw cienie co drugą klatkę, potem mniejsza ostrość. Wybór jest zapamiętany.
- if(slowN>50){slowN=0;avg=1/60;if(!light){light=1}else if(dpr>1.25){dpr=Math.max(1.25,dpr-.25);save('tnj-ostrosc',dpr);fit()}}
+ // Jeśli telefon stale nie nadąża, gra robi próbę: prostsze cienie i mniejsza ostrość. Gdy to nic nie daje, klatki ogranicza sam telefon
+ // (na przykład tryb niskiego zużycia energii), więc pełna grafika wraca i gra już jej nie rusza.
+ if(slowN>50&&!staly){slowN=0;if(!proba){proba={avg,dpr,light,n:0};light=1;dpr=Math.max(1.25,Math.min(dpr,1.5));fit();avg=1/60}else if(avg>proba.avg*.85){dpr=proba.dpr;light=proba.light;ren.shadowMap.autoUpdate=!light;fit();staly=1}else{proba=null;avg=1/60;if(dpr>1.25){dpr=1.25;fit()}else staly=1;save('tnj-ostrosc2',dpr)}}else if(proba&&!staly&&++proba.n>240){proba=null;save('tnj-ostrosc2',dpr)}
  if(light){ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=(++fc&1)===0}
  sdt+=(rd-sdt)*.25;let dt=sdt+cl(debt,-.002,.002);debt=cl(debt+rd-dt,-.05,.05);
  if(stop>0){stop-=dt;dt*=.45}step(dt);view(dt);musStep(dt)}
