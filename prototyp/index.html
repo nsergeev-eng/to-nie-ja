@@ -15,11 +15,16 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
 #danger{position:fixed;inset:0;pointer-events:none;opacity:0;background:linear-gradient(0deg,#d8321fb0,transparent 32%)}
 #hud{position:fixed;left:0;right:0;top:max(14px,env(safe-area-inset-top));text-align:center;pointer-events:none;transition:opacity .25s}
 #sum{font-size:clamp(46px,13vw,68px);line-height:1;text-shadow:0 4px 14px #5a231480;font-variant-numeric:tabular-nums;display:inline-block}
-#mul{position:absolute;right:calc(50% + min(28vw,135px) + 16px);top:calc(100% - 28px);font-size:32px;line-height:1;color:#ffe27a;text-shadow:0 3px 10px #5a231499;transform:rotate(-8deg);opacity:0;transition:opacity .2s}
-#bar{position:relative;width:min(56vw,270px);height:22px;margin:8px auto 0;border-radius:11px;background:#fffaf0;box-shadow:0 4px 14px #5a231466;transform:translateX(-10px)}
-#bar i{position:absolute;left:3px;top:3px;bottom:3px;width:0;min-width:16px;max-width:calc(100% - 6px);border-radius:8px;background:linear-gradient(90deg,#ffb14a,#f4574b)}
-#bar canvas{position:absolute;right:-32px;top:-16px;width:66px;height:54px}
-#bar.full canvas{animation:shake .12s infinite alternate}@keyframes shake{from{transform:rotate(-8deg) scale(1.2)}to{transform:rotate(8deg) scale(1.3)}}
+#mul{position:absolute;right:calc(50% + 78px);top:60px;font-size:32px;line-height:1;color:#ffe27a;text-shadow:0 3px 10px #5a231499;transform:rotate(-8deg);opacity:0;transition:opacity .2s}
+#balls{display:flex;justify-content:center;gap:8px;margin-top:8px}
+#balls i{width:36px;height:36px;border-radius:50%;background:#fffaf066;box-shadow:inset 0 0 0 3px #fffaf0;transition:transform .2s cubic-bezier(.3,2.2,.5,1);transform:scale(.8)}
+#balls i.on{transform:none;box-shadow:0 3px 10px #5a231466;background:radial-gradient(circle at 42% 38%,#1a1626 0 2.6px,transparent 3.2px),radial-gradient(circle at 62% 34%,#1a1626 0 2.6px,transparent 3.2px),radial-gradient(circle at 54% 56%,#1a1626 0 2.6px,transparent 3.2px),radial-gradient(circle at 32% 24%,#c9a8ff,#7d4bd0 45%,#54299c)}
+#balls.nope{animation:no .1s 4 alternate}@keyframes no{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
+#ride{width:132px;height:12px;margin:8px auto 0;padding:2px;border-radius:6px;background:#fffaf0;opacity:0;transition:opacity .2s;box-shadow:0 3px 10px #5a231466}#ride i{display:block;height:8px;border-radius:4px;background:#7d4bd0}
+#tap{position:fixed;left:50%;bottom:14%;width:84px;height:84px;margin-left:-42px;pointer-events:none;opacity:0;transition:opacity .25s}
+#tap i{position:absolute;inset:16px;border-radius:50%;background:#fffaf0;border:6px solid #7d4bd0;animation:tp 1.2s infinite}#tap b{position:absolute;inset:0;border-radius:50%;border:5px solid #fffaf0;animation:rg 1.2s infinite}#tap span{display:none}
+@keyframes tp{0%,18%,36%,100%{transform:none}9%,27%{transform:scale(.72)}}@keyframes rg{0%,8%{transform:scale(.5);opacity:0}12%{opacity:1}26%{transform:scale(.9);opacity:.3}30%{transform:scale(.6);opacity:1}60%,100%{transform:scale(1.35);opacity:0}}
+@media(hover:hover) and (pointer:fine){#tap{width:190px;margin-left:-95px;height:56px}#tap b{display:none}#tap i{display:none}#tap span{display:block;font:700 22px/46px Baloo,system-ui,sans-serif;color:#4a2b2b;background:#fffaf0;border-radius:14px;box-shadow:0 6px 0 #7d4bd0;text-align:center}}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid #3568c9;outline-offset:3px}
 #pause{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;background:#fffaf0d9;box-shadow:0 3px 10px #5a231440}
@@ -46,8 +51,8 @@ button:focus-visible{outline:4px solid #3568c9;outline-offset:3px}
 @media(max-height:620px){#say{font-size:34px;top:10px}#card ul{display:none}}
 </style></head><body>
 <canvas id="c"></canvas><div id="vig"></div><div id="danger"></div>
-<div id="hud"><span id="sum">0 zł</span><span id="mul">x2</span><div id="bar"><i></i><canvas width="198" height="162"></canvas></div></div>
-<button id="pause" aria-label="Pauza"></button><div id="hint"><i></i></div>
+<div id="hud"><span id="sum">0 zł</span><span id="mul">x2</span><div id="balls"><i></i><i></i><i></i></div><div id="ride"><i></i></div></div>
+<button id="pause" aria-label="Pauza"></button><div id="hint"><i></i></div><div id="tap"><b></b><i></i><span>Spacja</span></div>
 <div id="end" class="panel"><div id="say">To nie ja!</div><div id="card"><span>Straty</span><big id="tot"></big><span id="best"></span><ul id="list"></ul><button class="go" id="again">Jeszcze raz</button></div></div>
 <div id="menu" class="panel"><div id="box">Efekty<div class="seg" id="fx"><button>Mało</button><button>Średnio</button><button>Dużo</button></div>Dźwięk<div class="seg" id="snd"><button>Tak</button><button>Nie</button></div><button class="go" id="resume">Gram dalej</button></div></div>
 <div id="load"><div>To nie ja!<small id="msg"></small></div></div>
