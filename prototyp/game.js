@@ -35,7 +35,8 @@ const ITEMS={
  ball:{n:'Kula',k:'L',v:0,w:.8,d:.7,s:[]},
  butter:{n:'Masło',k:'L',v:5,w:.95,d:.8,s:[]},
  duck:{n:'Gumowa kaczka',k:'L',v:1,w:.55,top:1,s:[]},roll:{n:'Rolka papieru',k:'L',v:1,w:.5,top:1,s:[]},gora:{n:'Góra kaczek',k:'L',v:100,w:6,d:1,s:[['duck',34],['roll',30]],hot:1},
- mon:{n:'Moneta z lotu',k:'L',v:3,w:.7,d:.6,s:[['coin',2]]},antena:{n:'Antena',k:'L',v:10,w:.8,d:.5,s:[['metal',7],['plank',3]],hot:1},
+ mon:{n:'Moneta z lotu',k:'L',v:3,w:.7,d:.6,s:[['coin',2]]},antena:{n:'Balony',k:'L',v:10,w:.95,d:.5,s:[['gumka',10]],hot:1},
+ banan:{n:'Banan',k:'L',v:5,w:.9,d:.6,s:[['banan',1]]},zyrafa:{n:'Kapelusz żyrafy',k:'L',v:25,w:.9,d:.6,s:[]},
  // muzeum; eks: eksponat, który włącza alarm
  golab:{n:'Popiersie gołębia',k:'L',v:15,w:.6,s:[['plaster',6],['shard',2]],eks:1},korona:{n:'Korona',k:'L',v:35,w:.65,s:[['coin',16]],hot:1,eks:1},tron:{n:'Krzesło z muzeum',k:'L',v:0,w:1,d:.9,s:[['plank',10],['coin',20],['plaster',8]],hot:1,eks:1},
  dino:{n:'Szkielet dinozaura',k:'B',v:120,w:1,d:.8,s:[['kosc',22],['plank',4]],hot:1,eks:1},obraz:{n:'Obraz',k:'B',v:65,w:.6,d:1,top:1,s:[['plank',8],['bill',3]],eks:1},obraz2:{n:'Portret kaczki',k:'B',v:65,w:.6,d:1,top:1,s:[['plank',8]],eks:1},rama:{n:'„Cisza” (pusta rama)',k:'B',v:85,w:.6,d:1,top:1,s:[['plank',8]],eks:1},sarkofag:{n:'Sarkofag',k:'H',w:1.3,d:.7},
@@ -50,7 +51,7 @@ const PLACES={
  bank:{light:['plant','chair','rope','carton','plant','cash'],hot:['pig','pig','cash'],big:['desk','atm'],wall:['atm','desk'],hard:['safe','filar'],pw:.22,ph:.3,pb:.2,floor:['#fbf6e6','#bfe0cd'],fog:'#ffe7ae',walls:'bank'},
  muzeum:{light:['rope','rope','chair','golab','golab','carton','plant'],hot:['korona','korona','golab'],big:['dino'],wall:['obraz','obraz2','obraz','rama'],hard:['sarkofag','filar'],pw:.3,ph:.75,pb:.35,brzeg:1,floor:['#efe6f2','#d9cbe6'],fog:'#eadcf6',walls:'muzeum'},
  zjezd:{light:['duck','roll'],hot:['duck'],big:[],wall:[],hard:[],pw:0,ph:0,pb:0,floor:['#8fd0f7','#6fbdf0'],fog:'#b4e2ff',walls:'zjezd'},
- lot:{light:['mon'],hot:['antena'],big:[],wall:[],hard:[],pw:0,ph:0,pb:0,floor:['#eebf95','#e8b488'],fog:'#ffd2b0',walls:''}};
+ lot:{light:['mon'],hot:['antena'],big:[],wall:[],hard:[],pw:0,ph:0,pb:0,floor:['#eebf95','#e8b488'],fog:'#cfeaf5',walls:''}};
 
 // ================= SCENA =================
 const cv=$('c'),ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
@@ -68,8 +69,8 @@ const M4=new T.Matrix4,Z4=new T.Matrix4().makeScale(0,0,0),VP=new T.Vector3,VS=n
 function pool(name,geo,n,mat=MAT,sh=true){const m=new T.InstancedMesh(geo,mat,n);m.frustumCulled=false;m.castShadow=sh;m.receiveShadow=true;m.count=0;m.instanceMatrix.setUsage(T.DynamicDrawUsage);sc.add(m);if(sh){m.onBeforeShadow=()=>{m.count=pools[name].near};m.onAfterShadow=()=>{m.count=pools[name].c}}return pools[name]={m,n,c:0,f:0,near:0,far:new Float32Array(n*16)}}
 // rzeczy daleko przed słoniem trafiają na koniec listy i nie są liczone do cieni, bo i tak ich tam nie widać
 let farZ=-1e9;function put(name,x,y,z,rx,ry,rz,s,sy=s){const p=pools[name];if(p.c+p.f>=p.n)return;M4.compose(VP.set(x,y,z),QT.setFromEuler(EU.set(rx,ry,rz)),VS.set(s,sy,s));if(z<farZ)M4.toArray(p.far,p.f++*16);else M4.toArray(p.m.instanceMatrix.array,p.c++*16)}
-const CAP={shard:330,shardB:220,shardO:110,coin:240,bill:150,plank:110,chip:60,metal:90,leafy:60,stoney:60,plaster:60,smear:40,shelf:34,shelf2:34,cup:60,cup2:50,vase:50,vase2:50,pot:40,pot2:40,chair:60,carton:40,pig:40,duck:150,roll:130,gora:2,pyt:2,cloud:30,antena:16,kosc:120,obraz:30,obraz2:30,rama:20,tron:2,golab:24,korona:24,dino:14,sarkofag:16,czaszka:2,dom:30,dom2:30,dom3:30,dom4:30,lotnia:1,slimak:4};
-for(const k in props)pool(k,props[k],CAP[k]||24,MAT,!/^(dom|cloud)/.test(k));
+const CAP={shard:330,shardB:220,shardO:110,coin:240,bill:150,plank:110,chip:60,metal:90,leafy:60,stoney:60,plaster:60,smear:40,shelf:34,shelf2:34,cup:60,cup2:50,vase:50,vase2:50,pot:40,pot2:40,chair:60,carton:40,pig:40,duck:150,roll:130,gora:2,pyt:2,cloud:30,antena:12,gumka:60,banan:16,zyrafa:14,zyrafaT:2,kapelusz:10,slonzoo:14,malpa:12,pingwin:30,flaming:24,lew:8,zebra:14,krokodyl:8,wTrawa:20,wPiach:20,wWoda:16,wLod:12,drzewo:40,kosc:120,obraz:30,obraz2:30,rama:20,tron:2,golab:24,korona:24,dino:14,sarkofag:16,czaszka:2,dom:30,dom2:30,dom3:30,dom4:30,lotnia:1,slimak:4};
+for(const k in props)pool(k,props[k],CAP[k]||24,MAT,!/^(dom|cloud|w[A-Z]|drzewo|slonzoo|malpa|pingwin|flaming|lew|zebra|krokodyl)/.test(k));
 {const w=makeWalls();pool('w_sklep',w.sklep,70,MAT,false);pool('w_bank',w.bank,70,MAT,false);pool('w_muzeum',w.muzeum,70,MAT,false);pool('w_zjezd',w.zjezd,70,MAT,false)}
 // kurz
 const dustT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),G=g.createRadialGradient(28,26,2,32,32,31);G.addColorStop(0,'rgba(255,248,232,.75)');G.addColorStop(.6,'rgba(250,226,192,.4)');G.addColorStop(1,'rgba(245,210,170,0)');g.fillStyle=G;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
@@ -88,15 +89,15 @@ let S,state='load',items=[],bits=[],dust=[],heap=[],gate=null,facades={},fx=1,sn
 try{best=+localStorage.getItem('tnj-rekord')||0;coins=+localStorage.getItem('tnj-monety')||0;const f=localStorage.getItem('tnj-efekty');if(f!==null)fx=cl(+f,0,2);sndOn=localStorage.getItem('tnj-dzwiek')!=='0'}catch{}
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 function reset(){S={d:0,x:0,tx:0,vx:0,t:0,v:CFG.speed,gap:CFG.gapStart,spin:0,ang:0,dizzy:0,pull:0,safe:0,boost:0,punch:0,slow:0,slowK:1,combo:0,ct:0,sum:0,shown:0,balls:0,ride:0,hop:0,roll:0,tip:0,place:'sklep',next:0,end:0,lane:2,row:0,curve:0,ev:null,evs:[],phase:0,bz:0,mx:1,wolno:0,byl:['sklep'],muz:0,alarm:0,still:0,sx:0,rush:0,rushN:0,rides:0,clean:0,cleanMax:0,count:{},bonk:0,sign:0,hint:3.2,near:0,over:0,rooms:1,bumpT:0,walls:[]};zadNowe();items=[];bits=[];dust=[];pops.forEach(p=>p.e.remove());pops=[];bend.value.set(0,0);hideGate();room('sklep',0,1);drawHud(1)}
-function room(place,from,first){S.place=place;S.mx=place==='bank'?CFG.bankMonety:1;S.wolno=0;S.alarm=0;S.tronAt=1e9;if(place==='muzeum'){if(!S.muz&&(!tronBył||R()<.5))S.tronAt=from+rr(70,120);S.muz=1}S.start=from;S.spi=null;if(S.sky)S.fy+=.5;S.sky=0;if(S.keep){S.ride=S.keep;S.rt=S.keep=0}if(place==='lot'){S.end=from+CFG.lot;S.sky=1;S.ft=0;S.y0=S.ride>0?1.43:-.5;S.ph0=rr(0,6);S.antN=from+30;S.side=1;S.next=from+17;S.keep=S.ride>1?S.ride:0;S.ride=S.hop=S.spin=S.ang=S.dizzy=S.pull=0;S.evs=[];S.ballAt=S.butterAt=1e9;return}if(place==='zjezd'){S.end=from+CFG.zjezd[0];S.spi={a:from+3,b:from+CFG.zjezd[1],dir:R()<.5?-1:1,ph:rr(0,6),pile:0};S.next=from+14;S.evs=[];S.ballAt=S.butterAt=1e9;S.walls=S.walls.filter(w=>w.b>S.d-22);S.walls.push({a:from,b:S.end,p:place});return}S.end=from+CFG.section;S.next=from+(first?22:15);S.wallNext=from+(first?-16:1);S.bigNext=S.next+18;S.hardNext=S.next+(first?45:12);
+function room(place,from,first){S.place=place;S.mx=place==='bank'?CFG.bankMonety:1;S.wolno=0;S.alarm=0;S.tronAt=1e9;if(place==='muzeum'){if(!S.muz&&(!tronBył||R()<.5))S.tronAt=from+rr(70,120);S.muz=1}S.start=from;S.spi=null;if(S.sky)S.fy+=.5;S.sky=0;if(S.keep){S.ride=S.keep;S.rt=S.keep=0}if(place==='lot'){S.end=from+CFG.lot;S.sky=1;S.ft=0;S.trab=0;S.flN=0;S.zooN=Math.floor(R()*7);S.y0=S.ride>0?1.43:-.5;S.ph0=rr(0,6);S.antN=from+30;S.side=1;S.next=from+17;S.keep=S.ride>1?S.ride:0;S.ride=S.hop=S.spin=S.ang=S.dizzy=S.pull=0;S.evs=[];S.ballAt=S.butterAt=1e9;return}if(place==='zjezd'){S.end=from+CFG.zjezd[0];S.spi={a:from+3,b:from+CFG.zjezd[1],dir:R()<.5?-1:1,ph:rr(0,6),pile:0};S.next=from+14;S.evs=[];S.ballAt=S.butterAt=1e9;S.walls=S.walls.filter(w=>w.b>S.d-22);S.walls.push({a:from,b:S.end,p:place});return}S.end=from+CFG.section;S.next=from+(first?22:15);S.wallNext=from+(first?-16:1);S.bigNext=S.next+18;S.hardNext=S.next+(first?45:12);
  S.ballAt=first?from+38:R()<CFG.ball*(1-.45*cl(S.t/150,0,1))?from+rr(25,185):1e9;
  S.butterAt=R()<CFG.butter?from+rr(first?55:40,170):1e9;
  // zakręty, esy i zjazdy w losowej kolejności
  S.evs=[];let e=from+(first?46:34),pv='';while(e<S.end-62){const q=R();let k=q<.37?'turn':q<.555?'s':'slide';if(k===pv&&k!=='turn')k='turn';pv=k;const l={turn:36,s:62,slide:44}[k];if(e+l>S.end-22)break;S.evs.push({k,a:e,b:e+l,dir:R()<.5?-1:1});e+=l+rr(21,34)}
  S.walls=S.walls.filter(w=>w.b>S.d-22);S.walls.push({a:first?from-40:from,b:S.end,p:place})}
 // zjeżdżalnia: tylko tanie, lekkie rzeczy w falującym rządku, a na dole góra do rozbicia
-// lot: monety w falującej wstędze i anteny obok niej. Nic nie hamuje.
-function spawnFly(far){while(S.next<Math.min(far,S.end-16)){const d=S.next,x=3.2*Math.sin((d-S.start)*.062+S.ph0);add('mon',x,d,{y:1.25});if(d>S.antN){S.antN=d+rr(13,19);const q=x>.4?-1:x<-.4?1:S.side=-S.side;add('antena',cl(x+q*rr(2.4,3.6),-4,4),d+1,{b:R()<.7})}S.next+=2.5}}
+// lot nad zoo: monety w falującej wstędze, obok balony, banany od małp i żyrafy w kapeluszach. Nic nie hamuje.
+function spawnFly(far){while(S.next<Math.min(far,S.end-16)){const d=S.next,x=3.2*Math.sin((d-S.start)*.062+S.ph0);add('mon',x,d,{y:1.25});if(d>S.antN){S.antN=d+rr(10,14);const q=x>.4?-1:x<-.4?1:S.side=-S.side,n=S.flN=(S.flN||0)+1,X=cl(x+q*rr(2.4,3.6),-4,4);if(n%3===0)for(let i=0;i<3;i++)add('banan',cl(X-q*i*.5,-4,4),d+1+i*2.2,{zx:q*6.7});else add(n%3===1?'antena':'zyrafa',X,d+1,{ry:-q*.5})}S.next+=2.5}}
 function spawnSlide(far){const P=S.spi;while(S.next<Math.min(far,P.b-4)){const d=S.next,x=3.1*Math.sin(d*.075+P.ph);add('duck',x,d,{ry:Math.PI+rr(-.5,.5)});if(R()<.6)add('roll',cl(x+(R()<.5?-1:1)*rr(1.7,3),-4,4),d+rr(-.6,.6),{ry:rr(0,6)});S.next+=2.3}
  if(!P.pile&&far>P.b+4){P.pile=1;add('gora',0,P.b+4)}}
 // krzesło, które wygląda jak każde inne, ale stoi na podeście i kosztuje 990 zł. Najwyżej raz na rundę.
@@ -191,7 +192,7 @@ function hit(it){const I=ITEMS[it.t],ride=S.ride>0||S.hop>0,z=-it.d;
  if(it.t==='tron'){bonus(990,I.n,it.x);pops.at(-1).e.classList.add('duza');S.punch=1;ring=1;freeze(.06);hitFx(1.2);snd.crash(1);snd.win();flash(it.x,1.5,z+.6,6);burst(it.x,1.2,z,I.s,8);if(!tronBył){tronBył=1;save('tnj-krzeslo',1)}return}
  if(it.t==='chair'&&S.place==='muzeum')popup('+'+I.v*(S.rush>0?3:S.combo>=CFG.combo2?2:1)+' zł',it.x,2);
  if(I.k==='H'){S.punch=1;freeze(.05);flash(it.x,1.5,z+.6,5);burst(it.x,1.2,z,[['stoney',14],['metal',it.t==='safe'?8:0],['coin',it.t==='safe'?24:0]].filter(a=>a[1]),9);gain(40,it.t==='safe'?'Sejf':it.t==='filar'?'Filar':I.n||'Kamienna lada');popup('+'+S.last+' zł',it.x,2.6);snd.crash(1.4);hitFx(1.3);for(let i=0;i<5;i++)puff(it.x+rr(-1,1),rr(.3,2),z,2.2);return}
- const a=gain(I.v,I.n);if(it.t==='antena'&&it.b)bits.push({k:'bird',x:it.x,y:2.2,z,vx:Math.sign(it.x||1)*rr(3,5),vy:9,vz:-S.v*1.1,rx:0,ry:2.6,rz:0,w:0,w2:rr(-2,2),s:1.5,light:1,t:0});
+ const a=gain(I.v,I.n);if(it.t==='antena')snd.pop();if(it.t==='zyrafa'){it.on=1;it.cool=1;it.hat=1;flash(it.x,1.6,z+.5,3);popup('+'+S.last+' zł',it.x,2.6);bits.push({k:'kapelusz',x:it.x,y:1.9,z,vx:Math.sign(it.x||1)*rr(2,4),vy:10,vz:-S.v*1.05,rx:0,ry:0,rz:0,w:rr(-5,5),w2:rr(-7,7),s:1.1,light:1,t:0});return}
  if(I.k==='B'){if(!ride&&!(S.spin>0)&&!inTurn(it.d)){S.slow=CFG.bigTime;S.slowK=CFG.bigSlow;S.pull+=S.t-(S.lastBig??-9)<.9?CFG.bigPull*.25:CFG.bigPull;S.safe=CFG.recoverWait;S.lastBig=S.t}freeze(.045);S.punch=1;flash(it.x,1.5,z+.6,4.2);ring=1;for(const o of items)if(o.on&&o!==it&&ITEMS[o.t].k==='L'&&o.t!=='ball'&&o.t!=='butter'&&Math.abs(o.d-it.d)<2.1&&Math.abs(o.x-it.x)<2.3)o.fuse=.05+.05*Math.hypot(o.d-it.d,o.x-it.x);if(it.wall&&it.t.startsWith('shelf'))for(let i=0;i<5;i++)bits.push({k:pick(['pot','vase','cup','vase2','pot2']),x:it.x-it.wall*.5,y:rr(1.3,3.6),z:z+rr(-1,1),vx:-it.wall*rr(2,7),vy:rr(1,5),vz:-S.v*rr(.55,1),rx:0,ry:rr(0,6),rz:0,w:rr(-8,8),w2:rr(-8,8),s:.85,t:0,piv:.35,brk:1});popup('+'+a+' zł',it.x*.8,2.6);hitFx(.9);snd.crash(1);for(let i=0;i<5;i++)puff(it.x+rr(-.8,.8),rr(.2,2),z+rr(-.6,.6),rr(1.4,2.4))}else{snd.smash(it.t,S.combo);S.punch=Math.max(S.punch,I.hot?.8:.45);if(I.hot||S.rush>0)flash(it.x,.7,z+.5,I.hot?3:1.7);hitFx(I.hot?.4:.12);puff(it.x,.3,z,1.2);if(I.hot)freeze(.025)}
   if(it.t==='gora'){S.punch=1;ring=1;freeze(.06);hitFx(1.3);popup('+'+a+' zł',S.x,3);for(let i=0;i<4;i++)burst((i-1.5)*2.6,1.2,z,[['duck',7],['roll',6]],8);for(let i=0;i<8;i++)puff(rr(-4.5,4.5),rr(.3,2),z,2.2);for(const q of[-2.5,0,2.5])flash(S.x+q,1.5,z+.6,4)}
   burst(it.x,I.k==='B'||it.t==='gora'?1.4:.5,z,I.s,ride||S.spin>0?9:I.k==='B'?7.5:6.2);
@@ -229,6 +230,8 @@ const snd={
  ball(){[660,880,1320].forEach((f,i)=>snd.o(f,f,.28,.16,'triangle',i*.06))},
  ride(){snd.o(220,620,.45,.3,'sawtooth');snd.o(330,880,.3,.4,'sawtooth',.1);snd.n(260,.8,.7,1.2,'lowpass',.15)},
  win(){[523,659,784,1047].forEach((f,i)=>snd.o(f,f,.28,.2,'triangle',i*.07))},
+ pop(){snd.n(1500,.7,.5,.07);snd.o(700,160,.2,.06,'square')},
+ traba(){for(const[w,a,b]of[[0,300,420],[.13,420,390]])snd.o(a,b,.13,.28,'sawtooth',w)},
  wiatr(){snd.o(900,260,.25,.5);snd.n(600,.8,.35,1.6,'bandpass',.3)},
  flap(){snd.n(420,.9,.3,.12,'lowpass')},
  wee(){snd.o(1300,420,.22,1.1,'sine');snd.n(900,1.2,.25,1.2)},
@@ -257,7 +260,7 @@ function musStep(dt){if(!ac||ac.state!=='running')return;if(!mg){mg=ac.createGai
 const ile=(...n)=>()=>n.reduce((a,k)=>a+(S.count[k]?.[0]||0),0),
 ZAD={regal:['shelf','Regały',[6,20,40],ile('Regał porcelany')],kula:['ball','Jazda na kuli',[1,2,4],()=>S.rides],maslo:['butter','Masło',[1,2,3],ile('Masło')],
  pig:['pig','Skarbonki',[4,10,20],ile('Skarbonka')],wazon:['vaseO','Malowane wazony',[5,12,25],ile('Wazon malowany')],czysto:['czysto','Bez zderzenia',[20,45,80],()=>Math.floor(S.cleanMax),' s'],sciana:['sciana','Przebite ściany',[1,2,4],ile('Ściana')],
- x3:['x3','Mnożnik x3',[1,2,4],()=>S.rushN],krzeslo:['chair','Krzesła',[10,25,50],ile('Krzesło')],atm:['atm','Bankomaty',[3,8,16],ile('Bankomat')],filar:['filar','Filary na kuli',[2,5,10],ile('Filar')],kaczki:['duck','Gumowe kaczki',[20,35,80],ile('Gumowa kaczka')],dino:['dino','Szkielety',[1,3,7],ile('Szkielet dinozaura')],obraz:['obraz','Obrazy',[4,8,16],ile('Obraz','Portret kaczki','„Cisza” (pusta rama)')],antena:['bird','Anteny',[3,6,10],ile('Antena')]},NAG=[30,60,120];
+ x3:['x3','Mnożnik x3',[1,2,4],()=>S.rushN],krzeslo:['chair','Krzesła',[10,25,50],ile('Krzesło')],atm:['atm','Bankomaty',[3,8,16],ile('Bankomat')],filar:['filar','Filary na kuli',[2,5,10],ile('Filar')],kaczki:['duck','Gumowe kaczki',[20,35,80],ile('Gumowa kaczka')],dino:['dino','Szkielety',[1,3,7],ile('Szkielet dinozaura')],obraz:['obraz','Obrazy',[4,8,16],ile('Obraz','Portret kaczki','„Cisza” (pusta rama)')],antena:['balon','Balony',[3,6,10],ile('Balony')]},NAG=[30,60,120];
 let zad={l:[],d:0};try{const z=JSON.parse(localStorage.getItem('tnj-zadania'));if(z?.l?.every(t=>ZAD[t.k]))zad=z}catch{}
 const cel=t=>ZAD[t.k][2][t.p],zadSave=()=>save('tnj-zadania',JSON.stringify(zad));
 // dwa z trzech zadań ciągną do dwóch różnych miejsc, a trzecie można zrobić wszędzie
@@ -269,6 +272,10 @@ function zadShow(id){const e=$(id);e.textContent='';for(const t of zad.l){const[
 // ================= SCENKA STARTOWA =================
 const FALL=1.72,LOT=.5,CUT=FALL+.06+LOT,PUT=1.2;let cut=null;
 // konstrukcja na całą szerokość korytarza: kilka wież połączonych deskami
+// karteczki w biegu: obrazek i liczba. Strona zmienia się tylko wtedy, gdy zmieni się liczba.
+let zbl=null,zbt=[];function zadBieg(){const e=$('zadb'),on=state==='run';if(e.classList.contains('on')!==on)e.classList.toggle('on',on);if(!on)return;
+ if(zbl!==S){zbl=S;e.textContent='';zbt=zad.l.filter(t=>!t.ok).map(t=>{const d=document.createElement('div'),g=new Image(29,29),b=document.createElement('b');g.src=`ui/i-${ZAD[t.k][0]}.webp`;g.alt='';d.append(g,b);d.onanimationend=()=>{if(t.ok)d.style.visibility='hidden';else d.classList.remove('hop')};e.append(d);return{t,d,b,n:-1}})}
+ for(const q of zbt){const c=cel(q.t),n=q.t.ok?c:Math.min(c,ZAD[q.t.k][3]());if(n===q.n&&!q.t.ok||q.k)continue;q.b.textContent=q.t.ok?'✓':`${n}/${c}`;if(q.t.ok){q.k=1;q.d.className='ok'}else if(q.n>=0&&c<100)q.d.classList.add('hop');q.n=n}}
 function startCut(){reset();state='menu';spawn();items=items.filter(i=>i.d>15);zadShow('zadm');window.tnjOdswiez?.();$('menu').classList.add('on');$('monety').firstChild.textContent=num(coins);$('monety').className=coins?'on':'';$('pause').style.display='none';S.d=0;const HH={chair:1.02,vase2:1.18,pot:.9,plates:.82,carton:.75,vase:1.44,cup:.6,cup2:.6,pot2:.9,vaseO:1.7,desk:1.2,kredens:1.62},tow=[];let n=0;
  const col=(x,z,P,main)=>{let y=0;for(const k of P){const w=k==='desk'||k==='kredens',s=w||k==='chair'||k==='carton'?1:.85,o={k,y,x:x+(w?0:Math.sin(n*1.9)*.14),z,s,r:k==='chair'?.3:w?0:rr(0,6),i:n++};y+=HH[k]*s*.95;tow.push(o)}for(const o of tow)if(o.H==null){o.H=y;o.main=main}return y};
  const H=col(-.95,1.3,['chair','vase2','pot','carton','vase','cup2'],1);
@@ -348,11 +355,23 @@ function bank(){const c=Math.floor((S.sum+S.bz)/CFG.zlNaMonete),rec=S.sum>best;i
 function showEnd(){snd.sad();const{c:mon,rec}=bank();zadShow('zade');$('zar').textContent='Monety +'+(mon+(S.zm||0));$('raz').textContent='razem '+num(coins);$('tot').textContent=fmt(S.sum);$('rek').className=rec?'on':'';$('best').textContent=rec?'':'Rekord: '+fmt(best);if(rec&&sndOn)setTimeout(()=>snd.o(150,60,.9,.14),1130);const ul=$('list');ul.textContent='';for(const[n,[c,v]]of Object.entries(S.count).sort((a,b)=>b[1][1]-a[1][1]).slice(0,3)){const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=(c>1?c+' x ':'')+n.toLowerCase();b.textContent=fmt(v);li.append(a,b);ul.append(li)}const li=document.createElement('li');li.className='w';li.textContent=pick(['Świadek: gołąb. Odmawia zeznań.','Tobo twierdzi, że tylko przechodził.','Tobo twierdzi, że tak już było.','Podejrzany: duży, szary, niewinny.']);ul.append(li);$('end').classList.add('on');$('hud').style.opacity=0;$('pause').style.display='none'}
 const num=n=>n>=10000?String(n).replace(/\B(?=(\d{3})+$)/g,' '):String(n),fmt=n=>num(n)+' zł';
 
-// ================= MIASTO POD LOTEM =================
-const grunt=new T.Mesh(new T.PlaneGeometry(120,130,1,40),bendy(new T.MeshStandardMaterial({color:'#dca77f',roughness:1})));grunt.rotation.x=-Math.PI/2;grunt.frustumCulled=false;grunt.visible=false;sc.add(grunt);
+// ================= ZOO POD LOTEM =================
+const grunt=new T.Mesh(new T.PlaneGeometry(120,130,1,40),bendy(new T.MeshStandardMaterial({color:'#f0cf98',roughness:1})));grunt.rotation.x=-Math.PI/2;grunt.frustumCulled=false;grunt.visible=false;sc.add(grunt);
 const DOMY=['dom','dom2','dom3','dom4'];
-function drawCity(z){const A=S.alt||3;grunt.position.set(0,-A-15,z-50);for(let d=Math.floor((S.d-12)/11)*11;d<S.d+84;d+=11){const q=Math.round(d/11);for(let i=-3;i<=3;i++){const h=Math.abs(Math.sin(q*12.99+i*78.2)*43758.5)%1,x=i*8.6+(q%2?2:-2);if(d>S.start+5&&d<S.end-9)put(DOMY[Math.floor(h*4)],x,-A-(Math.abs(x)<7?1.5:0)-h*7%3,-d,0,h>.5?Math.PI:0,0,1)}
-  if(q%3===0)put('cloud',(q%2?1:-1)*(9+q*7%6),-2.5+q*5%3,-d-4,0,q,0,1.1)}}
+// wybiegi po obu stronach alejki. Zwierzęta obracają się za Tobo, a słonie z niedowierzaniem podskakują i próbują też polecieć.
+const ZOO=[['slonzoo','wPiach',1.85,3],['pingwin','wLod',1.75,5],['malpa','wTrawa',1.8,3],['flaming','wWoda',1.9,4],['zebra','wTrawa',1.75,4],['krokodyl','wWoda',2,1],['lew','wPiach',1.9,2]],MIEJ=[[0,0],[-2.9,2.2],[2.8,-2.4],[2.9,2.6],[-2.8,-2.5]];
+function drawZoo(z){const A=(S.alt||3)+6,Y=-A,tx=S.x;grunt.position.set(0,Y-.55,z-50);
+ for(let d=Math.floor((S.d-14)/13)*13;d<S.d+84;d+=13){const q=Math.round(d/13),dom=d<S.start+5||d>S.end-12;if(d<S.start-2||d>S.end+4)continue;
+  for(const i of[-2,-1,1,2]){const sg=Math.sign(i),x=sg*(Math.abs(i)===1?7.4:20),n=(q*2+(sg>0?1:0)+(Math.abs(i)>1?3:0)+S.zooN)%ZOO.length;
+   if(dom){put(DOMY[(q+i+8)%4],x*.92,-A+2,-d,0,0,0,1);continue}
+   const[k,w,s,ile]=ZOO[n];put(w,x,Y,-d,0,0,0,1);if(Math.abs(i)>1&&d>S.d+50)continue;
+   for(let j=0;j<ile;j++){const[mx,mz]=MIEJ[ile===1?0:j],r=k==='slonzoo'||k==='lew'||k==='zebra'||k==='krokodyl'?1:.85,X=x+mx*r,Z=-d+mz*r,f=q*1.7+j*2.1+i;let yaw=Math.atan2(tx-X,z-Z),y=.1,rz=0,rx=0;
+    if(k==='slonzoo'){const u=Math.abs(Math.sin(S.ft*3.4+f));y+=j===1?u*1.3:0;rz=j===1?Math.sin(S.ft*17)*.09:Math.sin(S.ft*1.5+f)*.04}
+    else if(k==='pingwin'){y=.3;rz=Math.sin(S.ft*8+f)*.16}else if(k==='malpa')y+=Math.abs(Math.sin(S.ft*6+f))*.8;else if(k==='flaming')rz=Math.sin(S.ft*1.3+f)*.08;else if(k==='zebra')y+=Math.abs(Math.sin(S.ft*5+f))*.35;else if(k==='krokodyl'){y=.1;rx=Math.sin(S.ft*2+f)*.05}
+    put(k,X,Y+y,Z,rx,yaw,rz,s)}
+   if(k==='slonzoo'&&!S.trab&&Math.abs(d-S.d-12)<3){S.trab=1;snd.traba()}}
+  if(!dom)for(const g of[-1,1]){put('drzewo',g*13.7,Y-.4,-d+6.4,0,q,0,1.1);if(q%2)put('drzewo',g*1.25,Y-.4,-d+6.4,0,q*2,0,.55)}
+  if(q%3===0)put('cloud',(q%2?1:-1)*(11+q*7%6),-2.5+q*5%3,-d-4,0,q,0,1.1)}}
 
 // ================= RYSOWANIE =================
 const CP=new T.Vector3(0,10,13),CL=new T.Vector3,cp=new T.Vector3,ct=new T.Vector3;
@@ -364,12 +383,12 @@ let shT=0,shS=0;let DT=0;function view(dt){const CU=state==='cut'||state==='menu
  for(const w of S.walls)for(let d=Math.max(Math.floor(w.a/4)*4,Math.floor((S.d-20)/4)*4);d<Math.min(w.b,S.d+84);d+=4)for(const s of[-1,1])put('w_'+PLACES[w.p].walls,s*(CFG.half+.15),0,-d-2,0,s>0?0:Math.PI,0,1);
  S.walls=S.walls.filter(w=>w.b>S.d-24);
  if(S.spi)for(let d=Math.floor((S.d-10)/13)*13;d<Math.min(S.end-8,S.d+84);d+=13){const q=Math.round(d/13),s=q%2?1:-1;if(d>S.start+6)put('cloud',s*(10.5+(q*7%5)),-1.2+(q*5%4)*.9,-d,0,q,0,1+(q*3%3)*.25)}
- for(const i of items)if(i.on){if(i.t==='mon')put('coin',i.x,i.y+Math.sin(S.t*4+i.d)*.12,-i.d,1.5708,0,S.t*4+i.d*.3,3.2);else if(i.t==='antena'){put('antena',i.x,0,-i.d,0,i.ry,0,1);if(i.b)put('bird',i.x,1.55,-i.d,0,Math.sin(i.d)*.8,0,1.5)}else if(i.t==='ball')put('ball',i.x,.95+Math.sin(S.t*5)*.16,-i.d,.5,S.t*2.4,0,.72);else put(i.t,i.x,i.y,-i.d,i.rx,i.ry,i.rz,i.s)}
+ for(const i of items)if(i.on){if(i.t==='mon')put('coin',i.x,i.y+Math.sin(S.t*4+i.d)*.12,-i.d,1.5708,0,S.t*4+i.d*.3,3.2);else if(i.t==='antena')put('antena',i.x,Math.sin(S.t*2+i.d)*.15,-i.d,0,i.d,Math.sin(S.t*1.6+i.d)*.1,1);else if(i.t==='banan'){const u=cl((i.d-S.d-7)/24,0,1);put('banan',mixf(i.x,i.zx,u),mixf(1.25,-S.alt,u*u)+Math.sin(u*3.14)*2.5,-i.d,0,S.t*3,S.t*7,1.25)}else if(i.t==='zyrafa'){const u=ease((i.d-S.d-20)/22),h=i.hat?i.h=damp(i.h||0,3,7,DT):0;put('zyrafa',i.x,-7-4*u-h,-i.d-1,0,i.ry,Math.sin(S.t*1.7+i.d)*.04,1);if(!i.hat)put('kapelusz',i.x,1.15-4*u,-i.d,0,i.ry,.12+Math.sin(S.t*1.7+i.d)*.04,1)}else if(i.t==='ball')put('ball',i.x,.95+Math.sin(S.t*5)*.16,-i.d,.5,S.t*2.4,0,.72);else put(i.t,i.x,i.y,-i.d,i.rx,i.ry,i.rz,i.s)}
  SX=S.x;SY=1+Math.max(0,tobo.root.position.y);SK=state==='run'?CP.z+S.d:0;
  for(const b of bits){if(b.fall){const s=b.fall;put(b.k,b.x-s*Math.sin(b.a)*.35,.12*Math.sin(b.a),b.z,0,b.ry,(s>0?1:1)*b.a*(1),1)}else if(b.piv){EU.set(b.rx,b.ry,b.rz);VP.set(0,-b.piv,0).applyEuler(EU);put(b.k,b.x+VP.x,b.y+b.piv*.3+VP.y+.3,b.z+VP.z,b.rx,b.ry,b.rz,b.s*odslon(b.x,b.y+.3,b.z))}else put(b.k,b.x,b.y,b.z,b.rx,b.ry,b.rz,b.s*Math.min(1,(9-b.t)*2)*odslon(b.x,b.y,b.z))}
  for(const p of dust){const q=p.t/p.l;put('dust',p.x,p.y,p.z,-.55,0,p.x*3,p.s*(.5+q)*(q>.6?(1-q)/.4:1)*odslon(p.x,p.y,p.z))}
  for(const f of flashes){const q=f.t/(f.l||.13);put('flash',f.x,f.y,f.z-1.6,-.55,0,f.r,f.s*(.45+.75*Math.sqrt(q))*(q>.6?(1-q)/.4:1))}
- premiaStep();if(S.sky)drawCity(z);grunt.visible=!!S.sky;
+ premiaStep();if(S.sky)drawZoo(z);grunt.visible=!!S.sky;
  // lawina: podczas lotu zostaje w budynku
  S.hr=damp(S.hr??1,S.sky?0:1,S.sky?9:5,DT);
  if(CU)S.hr=ease((cut.t-FALL-.1)/.6);const rise=S.hr,gz=CU?CFG.gapStart:S.gap>0&&cam.aspect>1?S.gap*.62:S.gap; // na szerokim ekranie dół obrazu jest bliżej słonia
@@ -393,7 +412,7 @@ let shT=0,shS=0;let DT=0;function view(dt){const CU=state==='cut'||state==='menu
  else{const rg=S.rg=damp(S.rg||0,S.ride>0?1:0,5,dt),dp=S.dip||0;cp.set(S.x*.42,9.6+rg*.9-dp*1.2,z+13.2+rg*1);ct.set(S.x*.34+(S.curve||0)*1.9,1-dp*.4,z-5.6);{const q=S.cs=damp(S.cs||0,S.sky?1:0,2.5,dt);cp.y+=(S.fy||0)*.4-q*1.3;cp.z+=q*.8;ct.y+=q*1.2+(S.fy||0)*.3}const k=T0<.9?1-Math.exp(-7*dt):1;const oz=CP.z;CP.lerp(cp,k);CL.lerp(ct,k);if(T0<.9){CP.z=mixf(oz-(S.cur||0)*dt,cp.z,1-Math.exp(-7*dt));CL.z=mixf(CL.z,ct.z,.4)}}
  shake*=Math.exp(-6*dt);shT+=dt;shS=damp(shS,Math.min(shake,.3),30,dt);cam.position.copy(CP).add(VS.set(Math.sin(shT*47)*shS*.55,Math.sin(shT*61+1)*shS*.8,0));cam.up.set(Math.sin((S.curve||0)*.12+(S.cs||0)*cl((S.vx||0)*.012,-.09,.09)),1,0);cam.lookAt(CL);
  sun.position.set(-7,17,z+5);sun.target.position.set(0,0,z-4);
- $('hud').style.opacity=CU||$('end').classList.contains('on')||state==='over'&&S.over>.8?0:1;drawHud();popStep(dt);{const q=state==='run'?cl(1-S.gap/3,0,1)*.9:0,d=$('danger');d.style.opacity=q;d.style.visibility=q>.01?'visible':'hidden'}$('hint').style.opacity=state==='run'&&S.hint>0&&!S.moved?1:0;nope=Math.max(0,nope-dt);$('tap').style.opacity=state==='run'&&S.tip>0&&S.balls?1:0;
+ $('hud').style.opacity=CU||$('end').classList.contains('on')||state==='over'&&S.over>.8?0:1;drawHud();zadBieg();popStep(dt);{const q=state==='run'?cl(1-S.gap/3,0,1)*.9:0,d=$('danger');d.style.opacity=q;d.style.visibility=q>.01?'visible':'hidden'}$('hint').style.opacity=state==='run'&&S.hint>0&&!S.moved?1:0;nope=Math.max(0,nope-dt);$('tap').style.opacity=state==='run'&&S.tip>0&&S.balls?1:0;
  // szerszy obraz przy większej prędkości
  const fk=state==='run'?cl(((S.cur||S.v)/S.v-1)*26,0,9):0;S.fov=damp(S.fov||0,fk,5,dt);cam.fov=baseFov+S.fov;cam.updateProjectionMatrix();
  ren.render(sc,cam)}
