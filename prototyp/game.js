@@ -12,10 +12,11 @@ const CFG={
  gapStart:2.3,gapRest:[5.7,2.95],gapRide:7,bigPull:.95,hardTo:1.5,recover:[1.25,.13],recoverWait:.9,danger:2.7,
  bigSlow:.62,bigTime:.3,hardSlow:.25,hardTime:.5, // chwilowe zwolnienie słonia
  combo2:45,combo3:150,comboTime:2,rush:9,   // po ilu trafieniach x2 i x3, po ilu sekundach przerwy mnożnik spada, ile sekund trwa x3 (potem licznik rusza od zera)
- rideTime:10,rideSpeed:1.3,rideW:1.55,ballMax:3,ball:.42, // kula do kręgli: czas jazdy, prędkość, szerokość, ile można mieć, szansa na kulę w jednym miejscu
+ rideTime:10,rideSpeed:1.3,rideW:1.55,ballMax:3,ball:.3, // kula do kręgli: czas jazdy, prędkość, szerokość, ile można mieć, szansa na kulę w jednym miejscu
  spinTime:1.7,spinR:2.9,butter:.6, // masło: czas wirowania, zasięg, szansa na masło w jednym miejscu
  zlNaMonete:100,                           // 1000 zł strat = 10 monet
 drzwi:.25,                                 // szansa na 2 wejścia zamiast 3
+ premia2:.3,kulaDrzwi:.1,wolnoGap:1.2,nowe:200,                       // szansa na drugą premię w tej samej ścianie; pierwsze nowe miejsce w rundzie daje 200 zł, drugie 400 itd.
  losKula:.2,bankMonety:2,                  // pytajnik: szansa na kulę; bank: ile razy więcej monet za straty
  premiaLos:200,                            // premia w złotych (bez mnożnika)
  zjezd:[185,140],                          // zjeżdżalnia: długość całego miejsca i samego zjazdu w metrach
@@ -67,7 +68,7 @@ const M4=new T.Matrix4,Z4=new T.Matrix4().makeScale(0,0,0),VP=new T.Vector3,VS=n
 function pool(name,geo,n,mat=MAT,sh=true){const m=new T.InstancedMesh(geo,mat,n);m.frustumCulled=false;m.castShadow=sh;m.receiveShadow=true;m.count=0;m.instanceMatrix.setUsage(T.DynamicDrawUsage);sc.add(m);if(sh){m.onBeforeShadow=()=>{m.count=pools[name].near};m.onAfterShadow=()=>{m.count=pools[name].c}}return pools[name]={m,n,c:0,f:0,near:0,far:new Float32Array(n*16)}}
 // rzeczy daleko przed słoniem trafiają na koniec listy i nie są liczone do cieni, bo i tak ich tam nie widać
 let farZ=-1e9;function put(name,x,y,z,rx,ry,rz,s,sy=s){const p=pools[name];if(p.c+p.f>=p.n)return;M4.compose(VP.set(x,y,z),QT.setFromEuler(EU.set(rx,ry,rz)),VS.set(s,sy,s));if(z<farZ)M4.toArray(p.far,p.f++*16);else M4.toArray(p.m.instanceMatrix.array,p.c++*16)}
-const CAP={shard:330,shardB:220,shardO:110,coin:240,bill:150,plank:110,chip:60,metal:90,leafy:60,stoney:60,plaster:60,smear:40,shelf:34,shelf2:34,cup:60,cup2:50,vase:50,vase2:50,pot:40,pot2:40,chair:60,carton:40,pig:40,duck:150,roll:130,gora:2,pyt:2,cloud:30,antena:16,kosc:120,obraz:30,obraz2:30,rama:20,tron:2,golab:24,korona:24,dino:14,sarkofag:16,czaszka:2,dom:30,dom2:30,dom3:30,dom4:30,lotnia:1};
+const CAP={shard:330,shardB:220,shardO:110,coin:240,bill:150,plank:110,chip:60,metal:90,leafy:60,stoney:60,plaster:60,smear:40,shelf:34,shelf2:34,cup:60,cup2:50,vase:50,vase2:50,pot:40,pot2:40,chair:60,carton:40,pig:40,duck:150,roll:130,gora:2,pyt:2,cloud:30,antena:16,kosc:120,obraz:30,obraz2:30,rama:20,tron:2,golab:24,korona:24,dino:14,sarkofag:16,czaszka:2,dom:30,dom2:30,dom3:30,dom4:30,lotnia:1,slimak:4};
 for(const k in props)pool(k,props[k],CAP[k]||24,MAT,!/^(dom|cloud)/.test(k));
 {const w=makeWalls();pool('w_sklep',w.sklep,70,MAT,false);pool('w_bank',w.bank,70,MAT,false);pool('w_muzeum',w.muzeum,70,MAT,false);pool('w_zjezd',w.zjezd,70,MAT,false)}
 // kurz
@@ -86,8 +87,8 @@ const tobo=new Elephant;{const l=tobo.lotnia=new T.Mesh(props.lotnia,MAT);l.cast
 let S,state='load',items=[],bits=[],dust=[],heap=[],gate=null,facades={},fx=1,sndOn=true,best=0,coins=0,tiltX=0,keys={},last=0,acc=0,shake=0,T0=0,pops=[];
 try{best=+localStorage.getItem('tnj-rekord')||0;coins=+localStorage.getItem('tnj-monety')||0;const f=localStorage.getItem('tnj-efekty');if(f!==null)fx=cl(+f,0,2);sndOn=localStorage.getItem('tnj-dzwiek')!=='0'}catch{}
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-function reset(){S={d:0,x:0,tx:0,vx:0,t:0,v:CFG.speed,gap:CFG.gapStart,spin:0,ang:0,dizzy:0,pull:0,safe:0,boost:0,punch:0,slow:0,slowK:1,combo:0,ct:0,sum:0,shown:0,balls:0,ride:0,hop:0,roll:0,tip:0,place:'sklep',next:0,end:0,lane:2,row:0,curve:0,ev:null,evs:[],phase:0,bz:0,muz:0,alarm:0,still:0,sx:0,rush:0,rushN:0,rides:0,clean:0,cleanMax:0,count:{},bonk:0,sign:0,hint:3.2,near:0,over:0,rooms:1,bumpT:0,walls:[]};zadNowe();items=[];bits=[];dust=[];pops.forEach(p=>p.e.remove());pops=[];bend.value.set(0,0);hideGate();room('sklep',0,1);drawHud(1)}
-function room(place,from,first){S.place=place;S.alarm=0;S.tronAt=1e9;if(place==='muzeum'){if(!S.muz&&(!tronBył||R()<.5))S.tronAt=from+rr(70,120);S.muz=1}S.start=from;S.spi=null;if(S.sky)S.fy+=.5;S.sky=0;if(S.keep){S.ride=S.keep;S.rt=S.keep=0}if(place==='lot'){S.end=from+CFG.lot;S.sky=1;S.ft=0;S.y0=S.ride>0?1.43:-.5;S.ph0=rr(0,6);S.antN=from+30;S.side=1;S.next=from+17;S.keep=S.ride>1?S.ride:0;S.ride=S.hop=S.spin=S.ang=S.dizzy=S.pull=0;S.evs=[];S.ballAt=S.butterAt=1e9;return}if(place==='zjezd'){S.end=from+CFG.zjezd[0];S.spi={a:from+3,b:from+CFG.zjezd[1],dir:R()<.5?-1:1,ph:rr(0,6),pile:0};S.next=from+14;S.evs=[];S.ballAt=S.butterAt=1e9;S.walls=S.walls.filter(w=>w.b>S.d-22);S.walls.push({a:from,b:S.end,p:place});return}S.end=from+CFG.section;S.next=from+(first?22:15);S.wallNext=from+(first?-16:1);S.bigNext=S.next+18;S.hardNext=S.next+(first?45:12);
+function reset(){S={d:0,x:0,tx:0,vx:0,t:0,v:CFG.speed,gap:CFG.gapStart,spin:0,ang:0,dizzy:0,pull:0,safe:0,boost:0,punch:0,slow:0,slowK:1,combo:0,ct:0,sum:0,shown:0,balls:0,ride:0,hop:0,roll:0,tip:0,place:'sklep',next:0,end:0,lane:2,row:0,curve:0,ev:null,evs:[],phase:0,bz:0,mx:1,wolno:0,byl:['sklep'],muz:0,alarm:0,still:0,sx:0,rush:0,rushN:0,rides:0,clean:0,cleanMax:0,count:{},bonk:0,sign:0,hint:3.2,near:0,over:0,rooms:1,bumpT:0,walls:[]};zadNowe();items=[];bits=[];dust=[];pops.forEach(p=>p.e.remove());pops=[];bend.value.set(0,0);hideGate();room('sklep',0,1);drawHud(1)}
+function room(place,from,first){S.place=place;S.mx=place==='bank'?CFG.bankMonety:1;S.wolno=0;S.alarm=0;S.tronAt=1e9;if(place==='muzeum'){if(!S.muz&&(!tronBył||R()<.5))S.tronAt=from+rr(70,120);S.muz=1}S.start=from;S.spi=null;if(S.sky)S.fy+=.5;S.sky=0;if(S.keep){S.ride=S.keep;S.rt=S.keep=0}if(place==='lot'){S.end=from+CFG.lot;S.sky=1;S.ft=0;S.y0=S.ride>0?1.43:-.5;S.ph0=rr(0,6);S.antN=from+30;S.side=1;S.next=from+17;S.keep=S.ride>1?S.ride:0;S.ride=S.hop=S.spin=S.ang=S.dizzy=S.pull=0;S.evs=[];S.ballAt=S.butterAt=1e9;return}if(place==='zjezd'){S.end=from+CFG.zjezd[0];S.spi={a:from+3,b:from+CFG.zjezd[1],dir:R()<.5?-1:1,ph:rr(0,6),pile:0};S.next=from+14;S.evs=[];S.ballAt=S.butterAt=1e9;S.walls=S.walls.filter(w=>w.b>S.d-22);S.walls.push({a:from,b:S.end,p:place});return}S.end=from+CFG.section;S.next=from+(first?22:15);S.wallNext=from+(first?-16:1);S.bigNext=S.next+18;S.hardNext=S.next+(first?45:12);
  S.ballAt=first?from+38:R()<CFG.ball*(1-.45*cl(S.t/150,0,1))?from+rr(25,185):1e9;
  S.butterAt=R()<CFG.butter?from+rr(first?55:40,170):1e9;
  // zakręty, esy i zjazdy w losowej kolejności
@@ -135,18 +136,26 @@ function facade(k,w){const id=k+w;if(facades[id])return facades[id];const f=make
   const bg=new T.Mesh(new T.PlaneGeometry(w-.1,4.4),bendy(new T.MeshBasicMaterial({color:{bank:'#ffe08a',sklep:'#ffe9c4',muzeum:'#f3e4ff',los:'#3b2470',zjezd:'#eaf8ff',lot:'#ffd2b0'}[k]})));bg.position.set(0,2.2,-1.6);bg.frustumCulled=false;f.add(bg);
   const shut=p.shut&&mk(p.shut),lv=p.leaf?[-1,1].map(q=>{const h=new T.Group;h.position.set(q*u.dw/2,0,0);h.scale.x=-q;f.add(h);mk(p.leaf,h);h.userData.q=q;return h}):[];
   f.visible=false;sc.add(f);return facades[id]={f,bg,shut,lv,top,k,w,dw:u.dw}}
-function buildFacades(){for(const w of[5.6,3.73])for(const k of['sklep','bank','muzeum','los'])facade(k,w);facade('zjezd',3.73);facade('lot',3.73);facade('dach',11.2)}
+function buildFacades(){for(const w of[5.6,3.73])for(const k of['sklep','bank','muzeum','los'])facade(k,w);facade('zjezd',3.73);facade('lot',3.73);facade('dach',11.2);for(let i=1;i<5;i++)metka(CFG.nowe*i)}
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // nietypowe wejścia losowane po kolei, żeby żadne nie znikało na długo; w pierwszej ścianie rundy jest na zmianę lot i zjeżdżalnia
 let pierwsze='';function special(no=[]){if(!S.bag?.some(k=>!no.includes(k)))S.bag=[...(S.bag||[]),...mix(['los','zjezd','lot'])];return S.bag.splice(S.bag.findIndex(k=>!no.includes(k)),1)[0]}
 function showGate(){holeU.value.z=0;if(S.place==='lot'){const F=facade('dach',11.2);F.f.visible=true;F.f.position.set(0,0,-S.end);F.f.rotation.set(0,0,0);gate={d:S.end,slots:[{k:'dach',F,x:0,a:-5.6,b:5.6,dw:11.2}],done:0,sink:0,t:0};return}const n=S.rooms>1&&R()<CFG.drzwi?2:3,no=S.place==='zjezd'?['zjezd']:[];let ks=mix(['sklep','bank','muzeum'].filter(k=>k!==S.place)).slice(0,2);if(!S.muz&&!ks.includes('muzeum')&&S.place!=='muzeum')ks[0]='muzeum';
  if(S.rooms===1)ks.push(S.pierwsze=pierwsze=pierwsze==='lot'?'zjezd':'lot');else if(n===2){if(R()<.5)ks=[pick(ks),'los']}else ks.push(special(no));
  mix(ks);let x=-5.6;const slots=ks.map(k=>{const w=n===2?5.6:3.73,F=facade(k,w),o={k,F,x:x+w/2,a:x,b:x+w,dw:F.dw};x+=w;F.f.visible=F.bg.visible=true;F.f.position.set(o.x,0,-S.end);F.f.rotation.set(0,0,0);for(const h of F.lv)h.rotation.y=h.userData.q*.35;return o});
- gate={d:S.end,slots,done:0,sink:0,t:0}}
+ premie(slots);gate={d:S.end,slots,done:0,sink:0,t:0}}
 function hideGate(){if(gate)for(const o of gate.slots)o.F.f.visible=false;gate=null}
 const tol=o=>Math.max(.55,o.dw/2-.7);
+// premie, które wiszą w drzwiach: podwójne monety, wolniejsza lawina, a rzadziej kula i tylko wtedy, gdy gracz nie ma żadnej. Częściej trafiają się tam, gdzie zarobek jest mniejszy.
+const WAGA={sklep:3,bank:2,muzeum:1};
+function premie(slots){const c=slots.filter(o=>WAGA[o.k]),t=mix(['monety','wolno']);if(!S.balls&&R()<CFG.kulaDrzwi)t.unshift('kula');for(let i=0;i<(R()<CFG.premia2?2:1)&&c.length;i++){let q=R()*c.reduce((a,o)=>a+WAGA[o.k],0),j=0;while(j<c.length-1&&(q-=WAGA[c[j].k])>0)j++;c.splice(j,1)[0].p=t[i]}
+ // metka z premią za miejsce, w którym Tobo jeszcze w tej rundzie nie był
+ for(const o of slots)if(o.k!=='los'&&!S.byl.includes(o.k))o.n=CFG.nowe*S.byl.length}
+const metki={};function metka(v){if(metki[v])return metki[v];const c=document.createElement('canvas');c.width=256;c.height=112;const g=c.getContext('2d');g.translate(128,56);g.rotate(-.05);g.fillStyle='#ffdb3d';g.beginPath();g.roundRect(-116,-42,232,84,8);g.fill();g.fillStyle='#4a2418';g.font='64px Szyld';g.textAlign='center';g.textBaseline='middle';g.fillText('+'+v+' zł',0,4);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(2.1,.92),bendy(new T.MeshBasicMaterial({map:t,transparent:true})));m.frustumCulled=false;m.visible=false;m.renderOrder=3;sc.add(m);return metki[v]=[m,m.clone(),m.clone()].map((q,i)=>{if(i)sc.add(q);return q})}
+function premiaStep(){let n={};for(const k in metki)for(const q of metki[k])q.visible=false;if(!gate||gate.done)return;for(const o of gate.slots){if(o.n){const i=n[o.n]=(n[o.n]??-1)+1,q=metka(o.n)[i];q.visible=true;q.position.set(o.x,3.45,-gate.d+1.25)}
+ if(!o.p)continue;const y=1.75+Math.sin(S.t*4)*.14,z=-gate.d+1.5,a=Math.sin(S.t*2.2)*.7;put('flash',o.x,y,z-.7,-.1,0,S.t*.6,3.3);if(o.p==='kula')put('ball',o.x,y,z,.4,S.t*2.4,0,.78);else if(o.p==='monety')for(const q of[-1,1])put('coin',o.x+q*.5,y+q*.16,z,1.5708,0,S.t*3+q,4.2);else put('slimak',o.x,y-.85,z,0,a+.6,0,1.15)}}
 // premia bez mnożnika
-function bonus(v,n,x=S.x){S.sum+=v;if(S.place==='bank')S.bz+=v;const c=S.count[n]??=[0,0];c[0]++;c[1]+=v;popup('+'+v+' zł',x,3.6)}
+function bonus(v,n,x=S.x){S.sum+=v;S.bz+=v*(S.mx-1);const c=S.count[n]??=[0,0];c[0]++;c[1]+=v;popup('+'+v+' zł',x,3.6)}
 // Tobo biegnie tam, gdzie jest większa część dziury. Równo w wejściu przechodzi nim, obok niego przebija ścianę.
 function passGate(){const G=gate.slots;let o=G.find(o=>S.x<o.b)||G.at(-1);const dach=o.k==='dach',okno=o.k==='lot',wall=dach||Math.abs(S.x-o.x)>tol(o);
  const shut=o.k==='bank'||okno;gate.done=1;gate.k=o.k;gate.wall=wall;S.rooms++;
@@ -157,13 +166,16 @@ function passGate(){const G=gate.slots;let o=G.find(o=>S.x<o.b)||G.at(-1);const 
  const win=o.k==='los',k=win||dach?pick(['sklep','bank','muzeum']):o.k;
  if(win){snd.win();flash(S.x,1.8,-S.d+.9,6);ringFx(1.5);burst(S.x,1.6,-gate.d-1,[['coin',18]],8)}
  if(o.k==='los'){if(S.balls<CFG.ballMax&&R()<CFG.losKula){S.balls++;snd.ball();if(!rode)S.tip=5}else bonus(CFG.premiaLos,'Niespodzianka')}
- if(k==='zjezd')snd.wee();if(k==='lot')snd.wiatr();room(k,gate.d,0);if(k==='bank')popup('monety ×'+CFG.bankMonety,S.x,5.2)}
+ if(k==='zjezd')snd.wee();if(k==='lot')snd.wiatr();room(k,gate.d,0);
+ if(!S.byl.includes(k)){const v=CFG.nowe*S.byl.length;S.byl.push(k);bonus(v,'Nowe miejsce');if(S.byl.length>=5)S.byl=[k]}
+ if(o.p){snd.win();flash(S.x,1.8,-S.d+.9,6);if(o.p==='kula'){if(S.balls<CFG.ballMax){S.balls++;snd.ball();if(!rode)S.tip=5}else bonus(150,'Kula')}else if(o.p==='monety')S.mx*=2;else S.wolno=1}
+ if(S.mx>1)popup('monety ×'+S.mx,S.x,5.2)}
 
 // ================= ROZBIJANIE =================
 function puff(x,y,z,s){if(dust.length<88)dust.push({x,y,z,s,t:0,l:rr(.5,.9),vy:rr(.4,1.4),vx:rr(-.8,.8)})}
 function burst(x,y,z,list,pow=6){for(const[k,n]of list){const m=Math.max(1,Math.round(n*[.7,1.5,2.1][fx]));for(let i=0;i<m;i++){const a=rr(0,6.28),q=rr(.3,1)*pow*.62,light=k==='bill'||k==='leafy';bits.push({k,x:x+rr(-.4,.4),y:y+rr(-.3,.6),z:z+rr(-.4,.4),vx:Math.cos(a)*q,vy:rr(.35,1.25)*pow*(light?.9:1),vz:Math.sin(a)*q-S.v*(light?.55:rr(.35,1.05)),rx:rr(0,6),ry:rr(0,6),rz:rr(0,6),w:rr(-9,9),w2:rr(-9,9),s:k==='stoney'?rr(.5,1.1):R()<.25?rr(1.2,1.7):rr(.6,1.15),light,t:0})}}
  if(bits.length>700)bits.splice(0,bits.length-700)}
-function gain(v,n){const m=S.rush>0?3:S.combo>=CFG.combo2?2:1,a=v*m;S.sum+=a;S.last=a;if(S.place==='bank')S.bz+=a;const c=S.count[n]??=[0,0];c[0]++;c[1]+=a;return a}
+function gain(v,n){const m=S.rush>0?3:S.combo>=CFG.combo2?2:1,a=v*m;S.sum+=a;S.last=a;S.bz+=a*(S.mx-1);const c=S.count[n]??=[0,0];c[0]++;c[1]+=a;return a}
 const hitFx=k=>{shake=Math.max(shake,(S.ride>0||S.spin>0?.07:.16)*k*FX[fx].shake)}; // na kuli i maśle uderzenia są ciągłe, więc wstrząs jest słabszy
 // krótkie zwolnienie przy najmocniejszych uderzeniach. Częste zatrzymania wyglądały jak zacinanie się gry.
 let lastStop=-9;const freeze=t=>{if(t<.05||!FX[fx].slow||T0-lastStop<2.5&&T0>=lastStop)return;lastStop=T0;stop=.07};
@@ -248,14 +260,16 @@ ZAD={regal:['shelf','Regały',[6,20,40],ile('Regał porcelany')],kula:['ball','J
  x3:['x3','Mnożnik x3',[1,2,4],()=>S.rushN],krzeslo:['chair','Krzesła',[10,25,50],ile('Krzesło')],atm:['atm','Bankomaty',[3,8,16],ile('Bankomat')],filar:['filar','Filary na kuli',[2,5,10],ile('Filar')],kaczki:['duck','Gumowe kaczki',[20,35,80],ile('Gumowa kaczka')],dino:['dino','Szkielety',[1,3,7],ile('Szkielet dinozaura')],obraz:['obraz','Obrazy',[4,8,16],ile('Obraz','Portret kaczki','„Cisza” (pusta rama)')],antena:['bird','Anteny',[3,6,10],ile('Antena')]},NAG=[30,60,120];
 let zad={l:[],d:0};try{const z=JSON.parse(localStorage.getItem('tnj-zadania'));if(z?.l?.every(t=>ZAD[t.k]))zad=z}catch{}
 const cel=t=>ZAD[t.k][2][t.p],zadSave=()=>save('tnj-zadania',JSON.stringify(zad));
-function zadNowe(){const st=zad.l.length?null:['regal','kula','maslo'],byly=zad.l.map(t=>t.k);zad.l=st?st.map(k=>({k,p:0})):zad.l.map(t=>{if(!t.ok)return t;const q=zad.d<6?0:zad.d<15?R()<.6?1:0:R()<.5?2:1,k=pick(Object.keys(ZAD).filter(k=>!byly.includes(k)));byly.push(k);return{k,p:q}});zadSave()}
+// dwa z trzech zadań ciągną do dwóch różnych miejsc, a trzecie można zrobić wszędzie
+const GDZIE={regal:'sklep',wazon:'sklep',pig:'bank',atm:'bank',dino:'muzeum',obraz:'muzeum',kaczki:'zjezd',antena:'lot'};
+function zadNowe(){const st=zad.l.length?null:['regal','pig','kula'],byly=zad.l.map(t=>t.k);zad.l=st?st.map(k=>({k,p:0})):zad.l.map(t=>{if(!t.ok)return t;const q=zad.d<6?0:zad.d<15?R()<.6?1:0:R()<.5?2:1,w=zad.l.filter(a=>!a.ok||a.nw).map(a=>GDZIE[a.k]).filter(Boolean),k=pick(Object.keys(ZAD).filter(k=>!byly.includes(k)&&(w.length<2?GDZIE[k]&&!w.includes(GDZIE[k]):!GDZIE[k])));byly.push(k);t.nw=1;t.k=k;return{k,p:q}});zadSave()}
 function zadStep(){for(const t of zad.l)if(!t.ok&&ZAD[t.k][3]()>=cel(t)){t.ok=1;zad.d++;const m=NAG[t.p];coins+=m;S.zm=(S.zm||0)+m;save('tnj-monety',coins);zadSave();snd.win();const b=$('zrob');b.firstChild.src=`ui/i-${ZAD[t.k][0]}.webp`;b.lastChild.textContent='+'+m;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}}
 function zadShow(id){const e=$(id);e.textContent='';for(const t of zad.l){const[i,n,,f,j='']=ZAD[t.k],d=document.createElement('div'),g=new Image(54,54),a=document.createElement('span'),b=document.createElement('b');g.src=`ui/i-${i}.webp`;g.alt='';a.textContent=n;const c=cel(t),p=Math.min(c,S.t>0?f():0);b.textContent=t.ok?'✓':p?`${p}/${c}${j}`:c+j;d.className=t.ok?'ok':'';d.append(g,a,b);e.append(d)}}
 
 // ================= SCENKA STARTOWA =================
-const CUT=2.75,PUT=1.2,FALL=1.72;let cut=null;
+const FALL=1.72,LOT=.5,CUT=FALL+.06+LOT,PUT=1.2;let cut=null;
 // konstrukcja na całą szerokość korytarza: kilka wież połączonych deskami
-function startCut(){reset();state='menu';zadShow('zadm');window.tnjOdswiez?.();$('menu').classList.add('on');$('monety').firstChild.textContent=num(coins);$('monety').className=coins?'on':'';$('pause').style.display='none';S.d=0;const HH={chair:1.02,vase2:1.18,pot:.9,plates:.82,carton:.75,vase:1.44,cup:.6,cup2:.6,pot2:.9,vaseO:1.7,desk:1.2,kredens:1.62},tow=[];let n=0;
+function startCut(){reset();state='menu';spawn();items=items.filter(i=>i.d>15);zadShow('zadm');window.tnjOdswiez?.();$('menu').classList.add('on');$('monety').firstChild.textContent=num(coins);$('monety').className=coins?'on':'';$('pause').style.display='none';S.d=0;const HH={chair:1.02,vase2:1.18,pot:.9,plates:.82,carton:.75,vase:1.44,cup:.6,cup2:.6,pot2:.9,vaseO:1.7,desk:1.2,kredens:1.62},tow=[];let n=0;
  const col=(x,z,P,main)=>{let y=0;for(const k of P){const w=k==='desk'||k==='kredens',s=w||k==='chair'||k==='carton'?1:.85,o={k,y,x:x+(w?0:Math.sin(n*1.9)*.14),z,s,r:k==='chair'?.3:w?0:rr(0,6),i:n++};y+=HH[k]*s*.95;tow.push(o)}for(const o of tow)if(o.H==null){o.H=y;o.main=main}return y};
  const H=col(-.95,1.3,['chair','vase2','pot','carton','vase','cup2'],1);
  col(-2.5,2,['kredens','carton','vase','plates','pot2']);col(-3.7,2.3,['carton','chair','vase2','pot']);col(-4.8,2.1,['desk','vaseO','plates','cup']);
@@ -287,9 +301,11 @@ function drawCut(){const C=cut,t=C.t,e=tobo.root,b=tobo.body,h=tobo.head,S0=.57,
   const tip=tipOf();C.res=[tx-tip.x,ty-tip.y,1.3-tip.z,b.rotation.x];C.sx=(tx-tip.x)*q;e.position.x+=C.sx;e.position.z+=(1.3-tip.z)*q*.5;tipOf();
   if(t<PUT)put('cup',C.tip.x-.05,C.tip.y-.1,C.tip.z,0,.5,-w*.5,.8);else if(!C.fell)put('cup',-.95+w*2.4,top,1.3,0,.5,-w*.5,.8);
   C.ex=e.position.x;C.ey=e.position.y;C.rx=b.rotation.x}
- else{const q=cl((t-FALL-.06)/.56,0,1),y0=C.ey??topY;tobo.mood('panic');tobo.pose('fall',t);b.rotation.x=mixf(C.rx??-.5,0,q);b.position.y=0;e.position.set(mixf(C.ex??baseX,0,ease(q)),Math.max(0,y0+1.5*q-(y0+1.5)*q*q),mixf(1.1,0,q));h.rotation.set(-.05,0,0);e.rotation.set(0,-1.2+ease((q-.45)/.55)*(-Math.PI+1.2),Math.sin(q*3.14)*.5)}
+ else{const q=cl((t-FALL-.06)/LOT,0,1),y0=C.ey??topY,u=ease((q-.45)/.55),L=tobo.legs;tobo.mood('panic');
+  // jeszcze w powietrzu zaczyna przebierać nogami, a ląduje już w biegu
+  tobo.pose('run',S.phase);const g=L.map(l=>l.rotation.x),by=b.position.y,bx=b.rotation.x;tobo.pose('fall',t);L.forEach((l,i)=>{l.rotation.x=mixf(l.rotation.x,g[i],u);l.rotation.z*=1-u});b.rotation.x=mixf(mixf(C.rx??-.5,0,q),bx,u);b.position.y=by*u;e.position.set(mixf(C.ex??baseX,0,ease(q)),Math.max(0,y0+1.5*q-(y0+1.5)*q*q),1.1*(1-q*q));h.rotation.set(-.05,0,0);e.rotation.set(0,-1.2+ease((q-.45)/.55)*(-Math.PI+1.2),Math.sin(q*3.14)*.5)}
  const lad=cl((t-FALL-.06)/.5,0,1),sx=(C.sx||0)*(1-lad);LE.setFromQuaternion(LQ.setFromEuler(LE.set(0,0,-sx/LADY-lad*lad*1.45)).multiply(QT.setFromEuler(EU.set(0,-1.15,0))));put('ladder',baseX+.05+lad*.5,0,1.1,LE.x,LE.y,LE.z,1.18*LADY/3.62)}
-function beginRun(){state='run';S.gap=CFG.gapStart;tobo.pose('run',0);T0=0;S.hint=3.2}
+function beginRun(){state='run';S.gap=CFG.gapStart;T0=0;S.hint=3.2;S.kk=.45;S.sq=.3;hitFx(.5);snd.smash('carton',1);for(let i=0;i<7;i++)puff(rr(-.9,.9),.2,rr(-.3,.7),rr(1,1.7))}
 
 // ================= KROK GRY =================
 function step(dt){if(!(dt>0))return;vo=Math.max(0,vo-dt*110);if(state==='menu'){cut.m+=dt;S.phase+=dt*2;return}if(state==='cut'){stepCut(dt);bitsStep(dt);return}if(state==='over'){overStep(dt);bitsStep(dt);return}if(state!=='run')return;
@@ -301,7 +317,7 @@ function step(dt){if(!(dt>0))return;vo=Math.max(0,vo-dt*110);if(state==='menu'){
  // prędkość zmienia się płynnie, także przy zderzeniu i na początku zjazdu
  S.kk=damp(S.kk??k,k,k<(S.kk??k)?(S.bonk>0?17:10):6.5,dt);const v=S.v*S.kk;S.cur=v;S.d+=v*dt;S.phase+=v*dt*.92;S.roll-=v*dt;
  // lawina: po błędzie podchodzi blisko, a bez kolejnych błędów słoń odzyskuje odległość
- const lv=cl(S.t/110,0,1),rest=S.ride>0||spi||S.sky?CFG.gapRide:mixf(CFG.gapRest[0],CFG.gapRest[1],lv)-cl((S.t-110)/140,0,.5);if(S.pull>0){const q=Math.min(S.pull,dt*7.5);S.pull-=q;S.gap-=q}else if((S.safe-=dt)<=0||S.ride>0)S.gap+=cl(rest-S.gap,-1*dt,(S.ride>0||spi||S.sky?4:S.t<4?1.6:mixf(CFG.recover[0],CFG.recover[1],lv))*dt);
+ const lv=cl(S.t/110,0,1),rest=S.ride>0||spi||S.sky?CFG.gapRide:S.wolno*CFG.wolnoGap+mixf(CFG.gapRest[0],CFG.gapRest[1],lv)-cl((S.t-110)/140,0,.5);if(S.pull>0){const q=Math.min(S.pull,dt*7.5);S.pull-=q;S.gap-=q}else if((S.safe-=dt)<=0||S.ride>0)S.gap+=cl(rest-S.gap,-1*dt,(S.ride>0||spi||S.sky?4:S.t<4?1.6:S.wolno*.35+mixf(CFG.recover[0],CFG.recover[1],lv))*dt);
  // sterowanie
  const kx=(keys.ArrowRight||keys.d||keys.D?1:0)-(keys.ArrowLeft||keys.a||keys.A?1:0);if(kx)S.tx=S.x+kx*2.1;else if(S.kx)S.tx=S.x;S.kx=kx;
  let lim=CFG.limit;const cv0=ev&&ev.k!=='slide'?crv(ev,S.d):0;S.tx-=cv0*.5*dt;if(ev!==S.lev){if(S.lev&&S.d>=S.lev.b-1)S.boost=.9;if(ev&&ev.k!=='slide')snd.skid();S.lev=ev}if(Math.abs(cv0)>.35&&R()<dt*26)puff(S.x+cv0*-.8,.2,-S.d+.8,1.1);S.tx=cl(S.tx,-lim,lim);
@@ -328,7 +344,7 @@ function die(){state='over';S.over=0;tobo.mood('panic');snd.crash(1.5);hitFx(1.4
 function overStep(dt){const a=S.over;S.over+=dt;if(gate?.done)hideGate();S.phase+=dt*12*Math.max(0,1-S.over/1.1);S.gap=damp(S.gap,-4.4,4,dt);bend.value.multiplyScalar(Math.exp(-4*dt));if(a<.9&&S.over>=.9){snd.o(160,520,.5,.16,'sine');if(rum)rum.gain.value=0;for(let i=0;i<8;i++)puff(S.x*.3+rr(-1,1),rr(2.4,3.4),-S.d+rr(-.5,1),1.5)}
  if(a<1.35&&S.over>=1.35)showEnd()}
 // zapis rekordu i monet: po przegranej albo po wyjściu do menu
-function bank(){const c=Math.floor((S.sum+S.bz*(CFG.bankMonety-1))/CFG.zlNaMonete),rec=S.sum>best;if(rec){best=S.sum;save('tnj-rekord',best)}coins+=c;save('tnj-monety',coins);return{c,rec}}
+function bank(){const c=Math.floor((S.sum+S.bz)/CFG.zlNaMonete),rec=S.sum>best;if(rec){best=S.sum;save('tnj-rekord',best)}coins+=c;save('tnj-monety',coins);return{c,rec}}
 function showEnd(){snd.sad();const{c:mon,rec}=bank();zadShow('zade');$('zar').textContent='Monety +'+(mon+(S.zm||0));$('raz').textContent='razem '+num(coins);$('tot').textContent=fmt(S.sum);$('rek').className=rec?'on':'';$('best').textContent=rec?'':'Rekord: '+fmt(best);if(rec&&sndOn)setTimeout(()=>snd.o(150,60,.9,.14),1130);const ul=$('list');ul.textContent='';for(const[n,[c,v]]of Object.entries(S.count).sort((a,b)=>b[1][1]-a[1][1]).slice(0,3)){const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=(c>1?c+' x ':'')+n.toLowerCase();b.textContent=fmt(v);li.append(a,b);ul.append(li)}const li=document.createElement('li');li.className='w';li.textContent=pick(['Świadek: gołąb. Odmawia zeznań.','Tobo twierdzi, że tylko przechodził.','Tobo twierdzi, że tak już było.','Podejrzany: duży, szary, niewinny.']);ul.append(li);$('end').classList.add('on');$('hud').style.opacity=0;$('pause').style.display='none'}
 const num=n=>n>=10000?String(n).replace(/\B(?=(\d{3})+$)/g,' '):String(n),fmt=n=>num(n)+' zł';
 
@@ -353,10 +369,10 @@ let shT=0,shS=0;let DT=0;function view(dt){const CU=state==='cut'||state==='menu
  for(const b of bits){if(b.fall){const s=b.fall;put(b.k,b.x-s*Math.sin(b.a)*.35,.12*Math.sin(b.a),b.z,0,b.ry,(s>0?1:1)*b.a*(1),1)}else if(b.piv){EU.set(b.rx,b.ry,b.rz);VP.set(0,-b.piv,0).applyEuler(EU);put(b.k,b.x+VP.x,b.y+b.piv*.3+VP.y+.3,b.z+VP.z,b.rx,b.ry,b.rz,b.s*odslon(b.x,b.y+.3,b.z))}else put(b.k,b.x,b.y,b.z,b.rx,b.ry,b.rz,b.s*Math.min(1,(9-b.t)*2)*odslon(b.x,b.y,b.z))}
  for(const p of dust){const q=p.t/p.l;put('dust',p.x,p.y,p.z,-.55,0,p.x*3,p.s*(.5+q)*(q>.6?(1-q)/.4:1)*odslon(p.x,p.y,p.z))}
  for(const f of flashes){const q=f.t/(f.l||.13);put('flash',f.x,f.y,f.z-1.6,-.55,0,f.r,f.s*(.45+.75*Math.sqrt(q))*(q>.6?(1-q)/.4:1))}
- if(S.sky)drawCity(z);grunt.visible=!!S.sky;
+ premiaStep();if(S.sky)drawCity(z);grunt.visible=!!S.sky;
  // lawina: podczas lotu zostaje w budynku
  S.hr=damp(S.hr??1,S.sky?0:1,S.sky?9:5,DT);
- const rise=CU?ease((cut.t-FALL-.1)/.6):S.hr,gz=CU?CFG.gapStart:S.gap>0&&cam.aspect>1?S.gap*.62:S.gap; // na szerokim ekranie dół obrazu jest bliżej słonia
+ if(CU)S.hr=ease((cut.t-FALL-.1)/.6);const rise=S.hr,gz=CU?CFG.gapStart:S.gap>0&&cam.aspect>1?S.gap*.62:S.gap; // na szerokim ekranie dół obrazu jest bliżej słonia
  
  if(rise>.02)drawHeap(z+gz,(state==='run'?S.cur||S.v:state==='over'?10*Math.max(0,1-S.over/1.1):6)*dt,heapH(),rise);else core.visible=false;
  // słoń
