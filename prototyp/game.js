@@ -6,13 +6,13 @@ const $=i=>document.getElementById(i),R=Math.random,rr=(a,b)=>a+(b-a)*R(),pick=a
 
 // ================= USTAWIENIA DO STROJENIA =================
 const CFG={
- speed:12.5,speedMax:24,speedUp:.085,      // prędkość słonia: start, maksimum, przyrost na sekundę
+ speed:12.5,speedMax:29,speedUp:.085,      // prędkość słonia: start, maksimum, przyrost na sekundę
  // lawina: gapRest = zwykła odległość (na początku i po 110 s), bigPull i hardPull = o ile metrów zbliża ją duża rzecz i zderzenie,
  // recover = ile metrów na sekundę słoń odrabia, gdy nie popełnia błędów, danger = poniżej tej odległości drugie zderzenie kończy rundę
- gapStart:2.3,gapRest:[5.7,2.95],gapRide:7,bigPull:.95,hardTo:1.5,recover:[1.25,.13],recoverWait:.9,danger:2.7,
+ gapStart:2.3,gapRest:[5.7,2.55],gapRide:7,bigPull:.95,hardTo:1.5,recover:[1.25,.13],recoverWait:.9,danger:2.7,
  bigSlow:.62,bigTime:.3,hardSlow:.25,hardTime:.5, // chwilowe zwolnienie słonia
  combo2:45,combo3:150,comboTime:2,rush:9,   // po ilu trafieniach x2 i x3, po ilu sekundach przerwy mnożnik spada, ile sekund trwa x3 (potem licznik rusza od zera)
- rideTime:10,rideSpeed:1.3,rideW:1.55,ballMax:3,ball:.3, // kula do kręgli: czas jazdy, prędkość, szerokość, ile można mieć, szansa na kulę w jednym miejscu
+ rideTime:10,rideSpeed:1.3,rideW:1.55,ballMax:3,ball:.2, // kula do kręgli: czas jazdy, prędkość, szerokość, ile można mieć, szansa na kulę w jednym miejscu
  spinTime:1.7,spinR:2.9,butter:.6, // masło: czas wirowania, zasięg, szansa na masło w jednym miejscu
  zlNaMonete:100,                           // 1000 zł strat = 10 monet
 drzwi:.25,                                 // szansa na 2 wejścia zamiast 3
@@ -22,7 +22,8 @@ drzwi:.25,                                 // szansa na 2 wejścia zamiast 3
  zjezd:[185,140],                          // zjeżdżalnia: długość całego miejsca i samego zjazdu w metrach
  lot:150,                                  // lot na uszach: długość w metrach
  section:230,                              // długość miejsca w metrach
- rzad:[.35,.8],                            // jak często twarde rzeczy stoją w rzędzie i zostaje tylko jedno przejście: na początku i po 90 s
+ // przeszkody: serie rzędów z jednym przejściem, a po każdej serii oddech. Odstępy są w sekundach, więc szybszy bieg ich nie skraca.
+ takt:[1.2,.5,.33],oddech:[2,1.3],seria:[3,6], // sekundy między rzędami i oddech: na początku, po 110 s (takt też po 240 s); ile rzędów ma seria
  half:5.6,limit:4.25};                     // połowa szerokości korytarza i zakres ruchu słonia
 const FX=[{n:.45,shake:.35,slow:0},{n:1,shake:1,slow:1},{n:1.8,shake:1.8,slow:1}];
 
@@ -88,7 +89,7 @@ const tobo=new Elephant;{const l=tobo.lotnia=new T.Mesh(props.lotnia,MAT);l.cast
 let S,state='load',items=[],bits=[],dust=[],heap=[],gate=null,facades={},fx=1,sndOn=true,best=0,coins=0,tiltX=0,keys={},last=0,acc=0,shake=0,T0=0,pops=[];
 try{best=+localStorage.getItem('tnj-rekord')||0;coins=+localStorage.getItem('tnj-monety')||0;const f=localStorage.getItem('tnj-efekty');if(f!==null)fx=cl(+f,0,2);sndOn=localStorage.getItem('tnj-dzwiek')!=='0'}catch{}
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-function reset(){S={d:0,x:0,tx:0,vx:0,t:0,v:CFG.speed,gap:CFG.gapStart,spin:0,ang:0,dizzy:0,pull:0,safe:0,boost:0,punch:0,slow:0,slowK:1,combo:0,ct:0,sum:0,shown:0,balls:0,ride:0,hop:0,roll:0,tip:0,place:'sklep',next:0,end:0,lane:2,row:0,curve:0,ev:null,evs:[],phase:0,bz:0,mx:1,wolno:0,byl:['sklep'],muz:0,alarm:0,still:0,sx:0,rush:0,rushN:0,rides:0,clean:0,cleanMax:0,count:{},bonk:0,sign:0,hint:3.2,near:0,over:0,rooms:1,bumpT:0,walls:[]};zadNowe();items=[];bits=[];dust=[];pops.forEach(p=>p.e.remove());pops=[];bend.value.set(0,0);hideGate();room('sklep',0,1);drawHud(1)}
+function reset(){S={d:0,x:0,tx:0,vx:0,t:0,v:CFG.speed,gap:CFG.gapStart,spin:0,ang:0,dizzy:0,pull:0,safe:0,boost:0,punch:0,slow:0,slowK:1,combo:0,ct:0,sum:0,shown:0,balls:0,ride:0,hop:0,roll:0,tip:0,place:'sklep',next:0,end:0,lane:2,row:0,curve:0,ev:null,evs:[],phase:0,bz:0,mx:1,wolno:0,byl:['sklep'],muz:0,alarm:0,still:0,sx:0,rush:0,rushN:0,rides:0,clean:0,cleanMax:0,count:{},bonk:0,sign:0,hint:3.2,near:0,over:0,rooms:1,bumpT:0,walls:[],W:{n:3,N:3,g:pick([1,3])}};zadNowe();items=[];bits=[];dust=[];pops.forEach(p=>p.e.remove());pops=[];bend.value.set(0,0);hideGate();room('sklep',0,1);drawHud(1)}
 function room(place,from,first){S.place=place;S.mx=place==='bank'?CFG.bankMonety:1;S.wolno=0;S.alarm=0;S.tronAt=1e9;if(place==='muzeum'){if(!S.muz&&(!tronBył||R()<.5))S.tronAt=from+rr(70,120);S.muz=1}S.start=from;S.spi=null;if(S.sky)S.fy+=.5;S.sky=0;if(S.keep){S.ride=S.keep;S.rt=S.keep=0}if(place==='lot'){S.end=from+CFG.lot;S.sky=1;S.ft=0;S.trab=0;S.flN=0;S.zooN=Math.floor(R()*7);S.y0=S.ride>0?1.43:-.5;S.ph0=rr(0,6);S.antN=from+30;S.side=1;S.next=from+17;S.keep=S.ride>1?S.ride:0;S.ride=S.hop=S.spin=S.ang=S.dizzy=S.pull=0;S.evs=[];S.ballAt=S.butterAt=1e9;return}if(place==='zjezd'){S.end=from+CFG.zjezd[0];S.spi={a:from+3,b:from+CFG.zjezd[1],dir:R()<.5?-1:1,ph:rr(0,6),pile:0};S.next=from+14;S.evs=[];S.ballAt=S.butterAt=1e9;S.walls=S.walls.filter(w=>w.b>S.d-22);S.walls.push({a:from,b:S.end,p:place});return}S.end=from+CFG.section;S.next=from+(first?22:15);S.wallNext=from+(first?-16:1);S.bigNext=S.next+18;S.hardNext=S.next+(first?45:12);
  S.ballAt=first?from+38:R()<CFG.ball*(1-.45*cl(S.t/150,0,1))?from+rr(25,185):1e9;
  S.butterAt=R()<CFG.butter?from+rr(first?55:40,170):1e9;
@@ -115,16 +116,25 @@ function butterZone(d){S.butterAt=1e9;const P=PLACES[S.place],l=S.lane<2?3:S.lan
  S.next=d+32;S.hardNext=Math.max(S.hardNext,d+40);S.bigNext=Math.max(S.bigNext,d+38)}
 // kula leży obok bezpiecznego szlaku, czasem za filarem, więc trzeba po nią skręcić
 function ballSpot(d){S.ballAt=1e9;const P=PLACES[S.place],q=S.lane<2?1:S.lane>2?-1:pick([-1,1]);add('ball',LX[S.lane+2*q],d+4);for(const e of[0,4,8])add(pick(P.light),LX[S.lane],d+e,{ry:rr(-.6,.6)});if(S.t>12&&R()<.6)add('filar',LX[S.lane+q],d+4.5);S.next=d+11;S.hardNext=Math.max(S.hardNext,d+18);S.bigNext=Math.max(S.bigNext,d+14)}
+// Jeden rząd przeszkód: przejście W.g jest zawsze wolne, a obok czasem kusi droga rzecz. Na początku rundy rząd blokuje tylko stronę, po której biegnie Tobo.
+function rzad(d,P,W,lv){const g=S.lane=W.g,tu=LX.reduce((a,x,l)=>Math.abs(x-S.x)<Math.abs(LX[a]-S.x)?l:a,0),od=S.still>2.5?tu:W.od??tu;let bl=[0,1,2,3,4].filter(l=>Math.abs(l-g)>=2),pok=-1;
+ if(R()<.4){const c=bl.filter(l=>bl.some(q=>Math.abs(q-l)>=2)&&(!P.brzeg||l===0||l===4));if(c.length){pok=pick(c);bl=bl.filter(q=>Math.abs(q-pok)>=2)}}
+ if(lv<.4)bl=bl.sort((a,b)=>Math.abs(a-od)-Math.abs(b-od)).slice(0,lv<.15?1:2);
+ const hs=P.hard.filter(q=>q!=='lada'&&q!=='sarkofag'),sz=P.hard.find(q=>q==='lada'||q==='sarkofag');
+ for(const[a,b,x]of[[0,1,-3.1],[3,4,3.1]])if(sz&&bl.includes(a)&&bl.includes(b)&&Math.abs(x-LX[g])>2.5&&R()<.5){add(sz,x,d);bl=bl.filter(l=>l!==a&&l!==b)}
+ for(const l of bl)add(pick(hs),LX[l],d);if(pok>=0)add(pick(P.big),LX[pok],d+.8);add(R()<.3?pick(P.hot):pick(P.light),LX[g],d);
+ W.od=g;let k=pick(lv>.5?[1,2,2]:[1,1,2])*(S.still>2.5?(LX[g]>=S.x?1:-1):R()<.5?-1:1);if(g+k<0||g+k>4)k=-k;W.g=cl(g+k,0,4);if(S.still>2.5&&Math.abs(W.g-tu)<2)W.g=tu<2?tu+2:tu>2?tu-2:pick([0,4]);
+ if(--W.n<=0){W.N=W.n=CFG.seria[0]+Math.floor(R()*3)+Math.round(lv*(CFG.seria[1]-CFG.seria[0]));S.hardNext=d+S.v*(mixf(...CFG.oddech,lv)+rr(0,.6))*(S.still>2.5?.5:1)}
+ else S.hardNext=d+S.v*(S.t<110?mixf(CFG.takt[0],CFG.takt[1],lv):mixf(CFG.takt[1],CFG.takt[2],cl((S.t-110)/130,0,1)))*rr(.9,1.12)/(1+.25*P.ph)}
 function spawn(){const P=PLACES[S.place],far=S.d+78;if(S.sky||S.spi){S.sky?spawnFly(far):spawnSlide(far);if(!gate&&S.end<S.d+80)showGate();return}
  while(S.next<Math.min(far,S.end-13)){if(S.next>S.ballAt&&!inTurn(S.next)&&!inTurn(S.next+10)&&S.next<S.end-26){ballSpot(S.next);continue}if(S.next>S.tronAt&&!S.evs.some(e=>S.next>e.a-30&&S.next<e.b+12)&&S.next<S.end-40){tronSpot(S.next);continue}if(S.next>S.butterAt&&!S.evs.some(e=>S.next>e.a-34&&S.next<e.b+8)&&S.next<S.end-48){butterZone(S.next);continue}const d=S.next,inS=S.evs.find(e=>d>e.a-4&&d<e.b+4);
-  if(R()<.55)S.lane=cl(S.lane+(S.still>2.5?(LX[S.lane]>=S.x?1:-1):R()<.5?-1:1),0,4);const hot=R()<.13,t=hot?pick(P.hot):pick(P.light);
-  add(t,LX[S.lane]+rr(-.25,.25),d,{ry:t==='pig'?rr(-.5,.5):t==='rope'?0:rr(-.6,.6)});
-  const free=[0,1,2,3,4].filter(l=>Math.abs(l-S.lane)>=2);
-  const tz=inTurn(d);if(tz){if(free.length)add(R()<.16?pick(P.hot):pick(P.light),LX[pick(free)]+rr(-.3,.3),d+rr(-1,1),{ry:rr(-.6,.6)})}
-  else if(d>S.hardNext&&free.length){// przeszkody częściej stają na drodze Tobo, więc trzeba reagować, a nie stać w miejscu
-   let l=R()<(S.still>2.5?.95:.5)?free.reduce((a,q)=>Math.abs(LX[q]-S.x)<Math.abs(LX[a]-S.x)?q:a):pick(free);const h=pick(P.hard),x=h==='lada'||h==='sarkofag'?(l<2?-3.1:l>2?3.1:0):LX[l];if(Math.abs(x-LX[S.lane])>2.5){if(S.t>12&&R()<mixf(CFG.rzad[0],CFG.rzad[1],cl(S.t/90,0,1))){const hs=P.hard.filter(q=>q!=='lada'&&q!=='sarkofag');for(const q of free)add(pick(hs),LX[q],d)}else add(h,x,d);S.hardNext=d+rr(10,18)*(1.25-.85*cl(S.t/110,0,1))/(1+P.ph)}}
-  else if(d>S.bigNext&&free.length){const b=pick(P.big),br=P.brzeg?free.filter(q=>q===0||q===4):[];add(b,LX[pick(br.length?br:free)],d,{});S.bigNext=d+rr(13,24)}
-  else if(R()<.45&&free.length)add(pick(P.light),LX[pick(free)]+rr(-.3,.3),d+rr(-1,1),{ry:rr(-.6,.6)});
+  // szlak z małych rzeczy (S.lane) zawsze prowadzi do następnego przejścia (S.W.g)
+  const W=S.W,lv=cl(S.t/110,0,1),tz=inTurn(d),bar=!tz&&d>=S.hardNext&&P.hard.length&&Math.abs(S.lane-W.g)<=1,wolne=()=>[0,1,2,3,4].filter(l=>Math.abs(l-S.lane)>=2),L=()=>R()<.14?pick(P.hot):pick(P.light);
+  if(bar)rzad(d,P,W,lv);
+  else{if(W.n<W.N||d+14>S.hardNext)S.lane+=Math.sign(W.g-S.lane);else if(R()<.55)S.lane=cl(S.lane+(R()<.5?-1:1),0,4);
+   const t=L();add(t,LX[S.lane]+rr(-.25,.25),d,{ry:t==='pig'?rr(-.5,.5):t==='rope'?0:rr(-.6,.6)});const free=wolne();
+   if(free.length&&!tz&&d>S.bigNext&&d<S.hardNext-7){const b=pick(P.big),br=P.brzeg?free.filter(q=>q===0||q===4):[];add(b,LX[pick(br.length?br:free)],d,{});S.bigNext=d+rr(13,24)}
+   else if(free.length&&(tz||R()<(W.n===W.N?.65:.35)))add(L(),LX[pick(free)]+rr(-.3,.3),d+rr(-1,1),{ry:rr(-.6,.6)})}
   if(!S.sign&&S.t>6&&R()<.02){S.sign=1;add('sign',S.lane<2?3.6:-3.6,d+1.5,{})}
   S.next+=inS?2.5:3.1}
  while(S.wallNext<Math.min(far,S.end-5)){for(const s of[-1,1])if(R()<P.pw){const t=pick(P.wall),sh=/^(shelf|obraz|rama)/.test(t);add(t,s*(P.brzeg?5.25:sh?5:4.75),S.wallNext,{ry:sh?(s>0?0:Math.PI):-s*Math.PI/2,wall:s,w:P.brzeg?.75:.5,dd:sh?1.15:t==='desk'?1.1:.75})}S.wallNext+=2.75}
@@ -176,7 +186,9 @@ function passGate(){const G=gate.slots;let o=G.find(o=>S.x<o.b)||G.at(-1);const 
 function puff(x,y,z,s){if(dust.length<88)dust.push({x,y,z,s,t:0,l:rr(.5,.9),vy:rr(.4,1.4),vx:rr(-.8,.8)})}
 function burst(x,y,z,list,pow=6){for(const[k,n]of list){const m=Math.max(1,Math.round(n*[.7,1.5,2.1][fx]));for(let i=0;i<m;i++){const a=rr(0,6.28),q=rr(.3,1)*pow*.62,light=k==='bill'||k==='leafy';bits.push({k,x:x+rr(-.4,.4),y:y+rr(-.3,.6),z:z+rr(-.4,.4),vx:Math.cos(a)*q,vy:rr(.35,1.25)*pow*(light?.9:1),vz:Math.sin(a)*q-S.v*(light?.55:rr(.35,1.05)),rx:rr(0,6),ry:rr(0,6),rz:rr(0,6),w:rr(-9,9),w2:rr(-9,9),s:k==='stoney'?rr(.5,1.1):R()<.25?rr(1.2,1.7):rr(.6,1.15),light,t:0})}}
  if(bits.length>700)bits.splice(0,bits.length-700)}
-function gain(v,n){const m=S.rush>0?3:S.combo>=CFG.combo2?2:1,a=v*m;S.sum+=a;S.last=a;S.bz+=a*(S.mx-1);const c=S.count[n]??=[0,0];c[0]++;c[1]+=a;return a}
+// na kuli mnożnik nie działa: jego licznik staje i czeka, aż Tobo zeskoczy
+const mnoz=()=>S.ride>0||S.hop>0?1:S.rush>0?3:S.combo>=CFG.combo2?2:1;
+function gain(v,n){const m=mnoz(),a=v*m;S.sum+=a;S.last=a;S.bz+=a*(S.mx-1);const c=S.count[n]??=[0,0];c[0]++;c[1]+=a;return a}
 const hitFx=k=>{shake=Math.max(shake,(S.ride>0||S.spin>0?.07:.16)*k*FX[fx].shake)}; // na kuli i maśle uderzenia są ciągłe, więc wstrząs jest słabszy
 // krótkie zwolnienie przy najmocniejszych uderzeniach. Częste zatrzymania wyglądały jak zacinanie się gry.
 let lastStop=-9;const freeze=t=>{if(t<.05||!FX[fx].slow||T0-lastStop<2.5&&T0>=lastStop)return;lastStop=T0;stop=.07};
@@ -187,13 +199,13 @@ function hit(it){const I=ITEMS[it.t],ride=S.ride>0||S.hop>0,z=-it.d;
  if(it.t==='ball'){it.on=0;S.punch=.6;snd.ball();flash(it.x,1.2,z+.5,4);if(S.balls<CFG.ballMax){S.balls++;if(!rode)S.tip=5}else{gain(50,'Kula');popup('+'+S.last+' zł',it.x,2.6)}return}
  if(it.t==='butter'&&!ride){it.on=0;S.spin=CFG.spinTime;S.combo++;S.ct=CFG.comboTime;gain(5,'Masło');snd.slip();S.punch=1;for(let i=0;i<7;i++)bits.push({k:'smear',x:it.x+rr(-.5,.5),y:.3,z:z-rr(0,6),vx:0,vy:0,vz:0,rx:0,ry:rr(0,6),rz:0,w:0,w2:0,s:rr(.6,1.3),t:0,flat:1});return}
  if(I.k==='H'&&!ride&&!(S.spin>0)){S.tx=S.x+Math.sign(S.x-it.x||1)*1.55;it.cool=1;if(S.gap-S.pull<CFG.danger)S.pull=S.gap+1;else S.pull=Math.max(S.pull,S.gap-CFG.hardTo);S.safe=CFG.recoverWait;freeze(.06);S.slow=CFG.hardTime;S.slowK=CFG.hardSlow;S.combo=S.ct=S.rush=0;S.bonk=.9;S.bumpT=.35;hitFx(1);snd.bonk();puff(S.x,1.2,-S.d-1,1.6);return}
- it.on=0;S.combo++;S.ct=CFG.comboTime;
+ it.on=0;if(ride)S.rk=(S.rk||0)+1;else{S.combo++;S.ct=CFG.comboTime}
  if(I.eks&&!S.alarm&&S.place==='muzeum'){S.alarm=.01;S.syr=0}
  if(it.t==='tron'){bonus(990,I.n,it.x);pops.at(-1).e.classList.add('duza');S.punch=1;ring=1;freeze(.06);hitFx(1.2);snd.crash(1);snd.win();flash(it.x,1.5,z+.6,6);burst(it.x,1.2,z,I.s,8);if(!tronBył){tronBył=1;save('tnj-krzeslo',1)}return}
- if(it.t==='chair'&&S.place==='muzeum')popup('+'+I.v*(S.rush>0?3:S.combo>=CFG.combo2?2:1)+' zł',it.x,2);
+ if(it.t==='chair'&&S.place==='muzeum')popup('+'+I.v*mnoz()+' zł',it.x,2);
  if(I.k==='H'){S.punch=1;freeze(.05);flash(it.x,1.5,z+.6,5);burst(it.x,1.2,z,[['stoney',14],['metal',it.t==='safe'?8:0],['coin',it.t==='safe'?24:0]].filter(a=>a[1]),9);gain(40,it.t==='safe'?'Sejf':it.t==='filar'?'Filar':I.n||'Kamienna lada');popup('+'+S.last+' zł',it.x,2.6);snd.crash(1.4);hitFx(1.3);for(let i=0;i<5;i++)puff(it.x+rr(-1,1),rr(.3,2),z,2.2);return}
  const a=gain(I.v,I.n);if(it.t==='antena')snd.pop();if(it.t==='zyrafa'){it.on=1;it.cool=1;it.hat=1;flash(it.x,1.6,z+.5,3);popup('+'+S.last+' zł',it.x,2.6);bits.push({k:'kapelusz',x:it.x,y:1.9,z,vx:Math.sign(it.x||1)*rr(2,4),vy:10,vz:-S.v*1.05,rx:0,ry:0,rz:0,w:rr(-5,5),w2:rr(-7,7),s:1.1,light:1,t:0});return}
- if(I.k==='B'){if(!ride&&!(S.spin>0)&&!inTurn(it.d)){S.slow=CFG.bigTime;S.slowK=CFG.bigSlow;S.pull+=S.t-(S.lastBig??-9)<.9?CFG.bigPull*.25:CFG.bigPull;S.safe=CFG.recoverWait;S.lastBig=S.t}freeze(.045);S.punch=1;flash(it.x,1.5,z+.6,4.2);ring=1;for(const o of items)if(o.on&&o!==it&&ITEMS[o.t].k==='L'&&o.t!=='ball'&&o.t!=='butter'&&Math.abs(o.d-it.d)<2.1&&Math.abs(o.x-it.x)<2.3)o.fuse=.05+.05*Math.hypot(o.d-it.d,o.x-it.x);if(it.wall&&it.t.startsWith('shelf'))for(let i=0;i<5;i++)bits.push({k:pick(['pot','vase','cup','vase2','pot2']),x:it.x-it.wall*.5,y:rr(1.3,3.6),z:z+rr(-1,1),vx:-it.wall*rr(2,7),vy:rr(1,5),vz:-S.v*rr(.55,1),rx:0,ry:rr(0,6),rz:0,w:rr(-8,8),w2:rr(-8,8),s:.85,t:0,piv:.35,brk:1});popup('+'+a+' zł',it.x*.8,2.6);hitFx(.9);snd.crash(1);for(let i=0;i<5;i++)puff(it.x+rr(-.8,.8),rr(.2,2),z+rr(-.6,.6),rr(1.4,2.4))}else{snd.smash(it.t,S.combo);S.punch=Math.max(S.punch,I.hot?.8:.45);if(I.hot||S.rush>0)flash(it.x,.7,z+.5,I.hot?3:1.7);hitFx(I.hot?.4:.12);puff(it.x,.3,z,1.2);if(I.hot)freeze(.025)}
+ if(I.k==='B'){if(!ride&&!(S.spin>0)&&!inTurn(it.d)){S.slow=CFG.bigTime;S.slowK=CFG.bigSlow;S.pull+=S.t-(S.lastBig??-9)<.9?CFG.bigPull*.25:CFG.bigPull;S.safe=CFG.recoverWait;S.lastBig=S.t}freeze(.045);S.punch=1;flash(it.x,1.5,z+.6,4.2);ring=1;for(const o of items)if(o.on&&o!==it&&ITEMS[o.t].k==='L'&&o.t!=='ball'&&o.t!=='butter'&&Math.abs(o.d-it.d)<2.1&&Math.abs(o.x-it.x)<2.3)o.fuse=.05+.05*Math.hypot(o.d-it.d,o.x-it.x);if(it.wall&&it.t.startsWith('shelf'))for(let i=0;i<5;i++)bits.push({k:pick(['pot','vase','cup','vase2','pot2']),x:it.x-it.wall*.5,y:rr(1.3,3.6),z:z+rr(-1,1),vx:-it.wall*rr(2,7),vy:rr(1,5),vz:-S.v*rr(.55,1),rx:0,ry:rr(0,6),rz:0,w:rr(-8,8),w2:rr(-8,8),s:.85,t:0,piv:.35,brk:1});popup('+'+a+' zł',it.x*.8,2.6);hitFx(.9);snd.crash(1);for(let i=0;i<5;i++)puff(it.x+rr(-.8,.8),rr(.2,2),z+rr(-.6,.6),rr(1.4,2.4))}else{snd.smash(it.t,ride?S.rk:S.combo);S.punch=Math.max(S.punch,I.hot?.8:.45);if(I.hot||S.rush>0)flash(it.x,.7,z+.5,I.hot?3:1.7);hitFx(I.hot?.4:.12);puff(it.x,.3,z,1.2);if(I.hot)freeze(.025)}
   if(it.t==='gora'){S.punch=1;ring=1;freeze(.06);hitFx(1.3);popup('+'+a+' zł',S.x,3);for(let i=0;i<4;i++)burst((i-1.5)*2.6,1.2,z,[['duck',7],['roll',6]],8);for(let i=0;i<8;i++)puff(rr(-4.5,4.5),rr(.3,2),z,2.2);for(const q of[-2.5,0,2.5])flash(S.x+q,1.5,z+.6,4)}
   burst(it.x,I.k==='B'||it.t==='gora'?1.4:.5,z,I.s,ride||S.spin>0?9:I.k==='B'?7.5:6.2);
  if(I.top){const o=Math.sign(it.x-S.x)||1;if(it.wall)bits.push({k:it.t,big:1,x:it.x,y:0,z,vx:0,vy:0,vz:-S.v*.25,rx:0,ry:it.ry,rz:0,w:0,w2:0,s:1,fall:it.wall,t:0});else bits.push({k:it.t,x:it.x,y:.5,z,vx:o*rr(1,3.6),vy:rr(4.5,7.5),vz:-S.v*rr(.75,1.1),rx:it.rx,ry:it.ry,rz:0,w:rr(-9,-4),w2:rr(-5,5),s:1,t:0,piv:.6})}}
@@ -246,7 +258,7 @@ function ton(m,t,l,v,type,cut){const o=ac.createOscillator(),g=ac.createGain(),f
 function szum(t,l,v,fq){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;b.type='highpass';b.frequency.value=fq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+l);s.connect(b).connect(g).connect(mg);s.start(t,(mi*.037)%.5,l+.02)}
 function musStep(dt){if(!ac||ac.state!=='running')return;if(!mg){mg=ac.createGain();mg.gain.value=0;mg.connect(ac.destination)}
  const run=state==='run',gra=sndOn&&musOn&&state!=='over',t=ac.currentTime;mg.gain.setTargetAtTime(gra?run?.5:.3:0,t,.12);if(!gra){mt=0;return}
- md=damp(md,run&&S.ride<=0&&!S.sky&&!S.sli?cl((4.4-S.gap)/2.9,0,1):0,2.5,dt);const rush=run&&S.rush>0,bpm=(run?118:92)+md*44+(rush?14:0),e=30/bpm;if(mt<t-.1)mt=t+.06;
+ md=damp(md,run&&S.ride<=0&&!S.sky&&!S.sli?cl((4.4-S.gap)/2.9,0,1):0,2.5,dt);const rush=run&&S.rush>0&&S.ride<=0,bpm=(run?118:92)+md*44+(rush?14:0),e=30/bpm;if(mt<t-.1)mt=t+.06;
  while(mt<t+.14){const st=mi%8,b=Math.floor(mi/8)%8,cz=Math.floor(mi/64)%2,T0=(run?TON[S.place]:0),A=AK[b],w=mt+(st%2?e*.14:0);
   if(st%4===0)ton((st?A[1]-12:A[0]-(A[0]>55?24:12))+T0,w,e*1.5,.75,'triangle',700);
   if(st%4===2&&(run||st===2))for(const n of A)ton(n+12+T0,w,.16,.17,'triangle',2400);
@@ -330,7 +342,7 @@ function step(dt){if(!(dt>0))return;vo=Math.max(0,vo-dt*110);if(state==='menu'){
  let lim=CFG.limit;const cv0=ev&&ev.k!=='slide'?crv(ev,S.d):0;S.tx-=cv0*.5*dt;if(ev!==S.lev){if(S.lev&&S.d>=S.lev.b-1)S.boost=.9;if(ev&&ev.k!=='slide')snd.skid();S.lev=ev}if(Math.abs(cv0)>.35&&R()<dt*26)puff(S.x+cv0*-.8,.2,-S.d+.8,1.1);S.tx=cl(S.tx,-lim,lim);
  const aim=S.tx; const ox=S.x;S.x=damp(S.x,aim,S.bonk>.5?4:S.spin>0?6:S.sky?6.5:13,dt);S.vx=damp(S.vx,(S.x-ox)/dt,10,dt);
  // mnożnik
- if(S.rush>0){S.rush-=dt;if(S.rush<=0)S.combo=S.ct=0}else if(S.combo>=CFG.combo3){S.rush=CFG.rush;S.rushN++;snd.win();ringFx(1.2)}else if(S.ct>0&&(S.ct-=dt)<=0)S.combo=0;
+ if(S.ride>0||S.hop>0);else if(S.rush>0){S.rush-=dt;if(S.rush<=0)S.combo=S.ct=0}else if(S.combo>=CFG.combo3){S.rush=CFG.rush;S.rushN++;snd.win();ringFx(1.2)}else if(S.ct>0&&(S.ct-=dt)<=0)S.combo=0;
  S.clean=S.bonk>.5?0:S.clean+dt;S.cleanMax=Math.max(S.cleanMax,S.clean);zadStep()
  if(Math.abs(S.x-S.sx)>1.3){S.sx=S.x;S.still=0}else S.still+=dt;
  spawn();
@@ -404,7 +416,7 @@ let shT=0,shS=0;let DT=0;function view(dt){const CU=state==='cut'||state==='menu
  if(gate){for(const{F,k}of gate.slots){F.f.position.y=-gate.sink;if(gate.done)F.f.rotation.x=-Math.min(.5,gate.sink*.1);for(const h of F.lv)h.rotation.y=damp(h.rotation.y,h.userData.q*(gate.d-S.d<11?1.75:.35),9,dt);if(k==='los'||k==='zjezd')F.top.rotation.y=Math.sin(S.t*3)*.5;}}
  for(const k in pools){const p=pools[k],M=p.m.instanceMatrix;p.near=p.c;if(p.f){M.array.set(p.f*16===p.far.length?p.far:p.far.subarray(0,p.f*16),p.c*16);p.c+=p.f}p.m.count=p.c;p.m.visible=p.c>0;if(p.c){M.clearUpdateRanges();M.addUpdateRange(0,p.c*16);M.needsUpdate=true}}
  // kolor powietrza
- const fc=FC.set(P.fog);if(S.rush>0&&state==='run')fc.lerp(RC,.55);if(S.alarm&&state==='run')fc.lerp(AC,.3+.2*Math.sin(S.alarm*4.2));sc.fog.color.lerp(fc,1-Math.exp(-3*dt));sc.background.copy(sc.fog.color);
+ const fc=FC.set(P.fog);if(S.rush>0&&S.ride<=0&&state==='run')fc.lerp(RC,.55);if(S.alarm&&state==='run')fc.lerp(AC,.3+.2*Math.sin(S.alarm*4.2));sc.fog.color.lerp(fc,1-Math.exp(-3*dt));sc.background.copy(sc.fog.color);
  // kamera
  const land=cam.aspect>1?1:0;
  if(CU){const q=ease((cut.t-FALL-.13)/.7);cp.set(mixf(.1,0,q),mixf(4.3,8.4,q),mixf(land?11.5:13,12.8,q));ct.set(mixf(.15,0,q),mixf(land?3.1:2.6,1.3,q),mixf(1,-4,q));CP.copy(cp);CL.copy(ct)}
@@ -420,7 +432,7 @@ const FC=new T.Color,RC=new T.Color('#ff9aa8'),AC=new T.Color('#ff7a6e');
 // rzeczy, które wpadają między kamerę a Tobo, maleją, żeby zawsze było go widać
 let SX=0,SY=0,SK=0;function odslon(x,y,z){if(!SK)return 1;const dz=z+S.d;if(dz<.4||dz>12)return 1;const f=dz/SK,u=x-(SX+(CP.x-SX)*f),v=y-(SY+(CP.y-SY)*f),q=(Math.hypot(u,v*.85)-1.25*(1-f))/.9;return q>=1?1:Math.max(.16,q)}
 function popStep(dt){const tb=VP.set(SX,SY+.4,-S.d).project(cam),tpx=(tb.x+1)/2*innerWidth,tpy=(1-tb.y)/2*innerHeight;for(const p of pops){p.t+=dt;VP.set(p.x,p.y+p.t*1.5,-Math.max(p.d,S.d-1)).project(cam);let px=(VP.x+1)/2*innerWidth,py=(1-VP.y)/2*innerHeight;p.b??=px<tpx&&tpx>170||tpx>innerWidth-170?-1:1;if(py>tpy-95)px=p.b<0?Math.min(px,tpx-105):Math.max(px,tpx+105);px=cl(px,58,innerWidth-58);if(Math.abs(px-tpx)<95)py=Math.min(py,tpy-95);p.e.style.transform=`translate(${px}px,${py}px) translate(-50%,-50%) rotate(${p.a}deg) scale(${p.t<.09?p.t*13:Math.max(1,1.17-(p.t-.09)*2)})`;p.e.style.opacity=cl((.9-p.t)*4,0,1)}pops=pops.filter(p=>p.t<.9||(p.e.remove(),0))}
-let hs='',hm='',hb='',tagA=0,tagV=0;function drawHud(f){S.shown=S.sum-S.shown<2?S.sum:Math.ceil(S.shown+(S.sum-S.shown)*.3);const a=fmt(S.shown);if(a!==hs){if(a.length!==hs.length)$('sum').className=a.length>7?'d':'';$('sum').textContent=hs=a}const m=S.rush>0?S.rush<2.2?'x3 ':'x3':S.combo>=CFG.combo2?'x2':'';if(m!==hm||f){hm=m;if(m)$('mul').textContent=m;$('mul').className=m?m==='x3 '?'on kon':'on':'';tagV+=m?70:0}const b=S.balls;if(b!==hb||f){const up=b>hb&&hb!=='';hb=b;if(b)KU.firstChild.textContent='x'+b;KU.className=b?'on'+(up?' hop':''):''}KU.style.opacity=state==='over'?0:1;
+let hs='',hm='',hb='',tagA=0,tagV=0;function drawHud(f){S.shown=S.sum-S.shown<2?S.sum:Math.ceil(S.shown+(S.sum-S.shown)*.3);const a=fmt(S.shown);if(a!==hs){if(a.length!==hs.length)$('sum').className=a.length>7?'d':'';$('sum').textContent=hs=a}const m=mnoz()<2?'':S.rush>0?S.rush<2.2?'x3 ':'x3':S.combo>=CFG.combo2?'x2':'';if(m!==hm||f){hm=m;if(m)$('mul').textContent=m;$('mul').className=m?m==='x3 '?'on kon':'on':'';tagV+=m?70:0}const b=S.balls;if(b!==hb||f){const up=b>hb&&hb!=='';hb=b;if(b)KU.firstChild.textContent='x'+b;KU.className=b?'on'+(up?' hop':''):''}KU.style.opacity=state==='over'?0:1;
  tagV+=((-tagA*95-tagV*3.2)+(S.vx||0)*-5)*DT+(nope>0?60*DT:0);tagA=cl(tagA+tagV*DT,-9,9);TAG.style.transform=`rotate(${tagA.toFixed(2)}deg)`}
 const KU=$('kule'),TAG=$('tag');KU.addEventListener('animationend',()=>KU.classList.remove('hop'));
 
