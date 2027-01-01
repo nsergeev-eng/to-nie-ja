@@ -84,17 +84,17 @@ button:focus-visible{outline:4px solid var(--kobalt);outline-offset:3px;border-r
 <svg id="tap" class="kreda" viewBox="0 0 210 100"><circle cx="105" cy="50" r="42"/><circle cx="105" cy="50" r="42"/><path class="k" d="M24 22c52-5 110-4 161 0 6 17 5 38 1 57-54 4-110 4-162-1-4-18-4-37 0-56z" stroke-width="6"/><text x="105" y="62">Spacja</text></svg>
 <div id="zadb"></div><div id="zrob"><img alt=""><i></i><b></b></div>
 <div id="menu"><div id="zadm" class="zad"></div><button class="go" id="start">Start</button></div><small id="wer"></small>
-<div id="end" class="panel"><div id="say">To nie ja!</div><div id="dol"><div id="zade" class="zad"></div><div id="rec"><p>PARAGON ZA SZKODY<br>Sprawca: nieznany</p><span id="rek">REKORD!</span><ul id="list"></ul><div id="suma"><span>SUMA</span><span id="tot"></span></div><div class="mon"><span id="zar"></span><span id="raz"></span></div><p id="best"></p></div><button class="go" id="again">Jeszcze raz</button></div></div>
+<div id="end" class="panel"><div id="say">To nie ja!</div><div id="dol"><div id="zade" class="zad"></div><div id="rec"><p>PARAGON ZA SZKODY<br>Sprawca: nieznany<br>Czas ucieczki: <span id="czas"></span></p><span id="rek">REKORD!</span><ul id="list"></ul><div id="suma"><span>SUMA</span><span id="tot"></span></div><div class="mon"><span id="zar"></span><span id="raz"></span></div><p id="best"></p></div><button class="go" id="again">Jeszcze raz</button></div></div>
 <div id="stop" class="panel"><div id="zads" class="zad"></div><div id="kartka"><svg class="s" viewBox="0 0 200 90" fill="none"><path d="M4 90L100 8l96 82" stroke="#fff1dc" stroke-width="5"/><path d="M4 90L100 8l96 82" stroke="#c33a28" stroke-width="5" stroke-dasharray="7 7"/><circle cx="100" cy="9" r="8" fill="#55526a"/><circle cx="98" cy="7" r="3" fill="#a9a6ba"/></svg><h1>Zaraz<br>wracam</h1><div class="op">Efekty<div id="fx"><button>mało</button><button>średnio</button><button>dużo</button></div></div><div class="op">Dźwięk<div id="snd"><button>pełny</button><button>efekty</button><button>nic</button></div></div><button class="go" id="resume">Gram dalej</button><button class="maly" id="domenu">Do menu</button></div></div>
 <div id="load"><i></i><small id="msg"></small></div>
 <script>
 // Numer wersji jest tylko w dwóch miejscach: tutaj (WER i ?v=) i w wersja.json. Zmienia go skrypt wydania.
 // Gra pyta serwer o najnowszą wersję z pominięciem pamięci telefonu i w razie potrzeby sama się przeładowuje.
-const WER=22;window.tnjWersja=WER;document.getElementById('wer').textContent='wersja '+WER;
+const WER=23;window.tnjWersja=WER;document.getElementById('wer').textContent='wersja '+WER;
 let tnjNowa=0;window.tnjSprawdz=async()=>{try{const r=await fetch('wersja.json?t='+Date.now(),{cache:'no-store'});if(r.ok)tnjNowa=+(await r.json()).wersja||0;tnjOdswiez()}catch{}};
 window.tnjOdswiez=()=>{if(tnjNowa<=WER||window.tnj&&tnj.state!=='menu')return;const u=new URL(location.href);if(u.searchParams.get('v')===String(tnjNowa))return;u.searchParams.set('v',tnjNowa);location.replace(u)};
 tnjSprawdz();document.addEventListener('visibilitychange',()=>document.hidden||tnjSprawdz());addEventListener('pageshow',e=>e.persisted&&tnjSprawdz());
 </script>
-<script type="importmap">{"imports":{"three":"./lib/three.module.js","./game.js":"./game.js?v=22","./models.js":"./models.js?v=22"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","./game.js":"./game.js?v=23","./models.js":"./models.js?v=23"}}</script>
 <script type="module">import './game.js'</script>
 </body></html>
