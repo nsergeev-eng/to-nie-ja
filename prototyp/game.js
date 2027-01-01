@@ -204,7 +204,7 @@ let ac,noise,out,rum;const snd={
 // ================= SCENKA STARTOWA =================
 const CUT=2.75,PUT=1.2,FALL=1.72;let cut=null;
 // konstrukcja na całą szerokość korytarza: kilka wież połączonych deskami
-function startCut(){reset();state='menu';$('menu').classList.add('on');$('monety').firstChild.textContent=num(coins);$('monety').className=coins?'on':'';$('pause').style.display='none';S.d=0;const HH={chair:1.02,vase2:1.18,pot:.9,plates:.82,carton:.75,vase:1.44,cup:.6,cup2:.6,pot2:.9,vaseO:1.7,desk:1.2,kredens:1.62},tow=[];let n=0;
+function startCut(){reset();state='menu';window.tnjOdswiez?.();$('menu').classList.add('on');$('monety').firstChild.textContent=num(coins);$('monety').className=coins?'on':'';$('pause').style.display='none';S.d=0;const HH={chair:1.02,vase2:1.18,pot:.9,plates:.82,carton:.75,vase:1.44,cup:.6,cup2:.6,pot2:.9,vaseO:1.7,desk:1.2,kredens:1.62},tow=[];let n=0;
  const col=(x,z,P,main)=>{let y=0;for(const k of P){const w=k==='desk'||k==='kredens',s=w||k==='chair'||k==='carton'?1:.85,o={k,y,x:x+(w?0:Math.sin(n*1.9)*.14),z,s,r:k==='chair'?.3:w?0:rr(0,6),i:n++};y+=HH[k]*s*.95;tow.push(o)}for(const o of tow)if(o.H==null){o.H=y;o.main=main}return y};
  const H=col(-.95,1.3,['chair','vase2','pot','carton','vase','cup2'],1);
  col(-2.5,2,['kredens','carton','vase','plates','pot2']);col(-3.7,2.3,['carton','chair','vase2','pot']);col(-4.8,2.1,['desk','vaseO','plates','cup']);
