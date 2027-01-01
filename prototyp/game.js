@@ -83,15 +83,12 @@ const SUF=makeCeiling(),szczyt=new T.Mesh(SUF.szczyt,SUF.end.sklep);szczyt.frust
  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),G=g.createRadialGradient(64,64,20,64,64,63);G.addColorStop(0,'rgba(255,226,150,.5)');G.addColorStop(.7,'rgba(255,214,130,.34)');G.addColorStop(1,'rgba(255,205,120,0)');g.fillStyle=G;g.fillRect(0,0,128,128);g.globalCompositeOperation='destination-out';g.strokeStyle='#0006';g.lineWidth=4;for(let i=0;i<4;i++){const a=i/4*3.1416+.39;g.beginPath();g.moveTo(64-64*Math.cos(a),64-64*Math.sin(a));g.lineTo(64+64*Math.cos(a),64+64*Math.sin(a));g.stroke()}
  pool('slonce',new T.PlaneGeometry(1,1,1,4).rotateX(-Math.PI/2),14,bendy(new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.3})),false).m.receiveShadow=false}
 const WIN=document.createElement('div');let wno=-1;
-// światło: snopy ze świetlików, cień przy ścianach, mocniejszy kontrast
-{const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');const G=g.createLinearGradient(0,0,0,128);G.addColorStop(0,'rgba(255,244,222,.62)');G.addColorStop(.55,'rgba(255,232,196,.26)');G.addColorStop(1,'rgba(255,215,140,0)');g.fillStyle=G;g.fillRect(0,0,64,128);g.globalCompositeOperation='destination-in';const H=g.createLinearGradient(0,0,64,0);H.addColorStop(0,'rgba(0,0,0,0)');H.addColorStop(.3,'#000');H.addColorStop(.7,'#000');H.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=H;g.fillRect(0,0,64,128);
- const q=new T.PlaneGeometry(1,1,1,3),p=q.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)+.5;p.setXYZ(i,p.getX(i)*(4.6+2.6*(1-y))+(1-y)*2.2-.4,y*10,0)}
- pool('snop',q,40,bendy(new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.3,fog:true,side:T.DoubleSide})),false).m.receiveShadow=false;
- const c2=document.createElement('canvas');c2.width=64;c2.height=4;const g2=c2.getContext('2d'),K=g2.createLinearGradient(0,0,64,0);K.addColorStop(0,'rgba(96,40,24,.62)');K.addColorStop(.45,'rgba(96,40,24,.2)');K.addColorStop(1,'rgba(96,40,24,0)');g2.fillStyle=K;g2.fillRect(0,0,64,4);
+// światło: cień przy ścianach, mocniejszy kontrast
+{const c2=document.createElement('canvas');c2.width=64;c2.height=4;const g2=c2.getContext('2d'),K=g2.createLinearGradient(0,0,64,0);K.addColorStop(0,'rgba(96,40,24,.62)');K.addColorStop(.45,'rgba(96,40,24,.2)');K.addColorStop(1,'rgba(96,40,24,0)');g2.fillStyle=K;g2.fillRect(0,0,64,4);
  pool('kat',new T.PlaneGeometry(2.6,4).rotateX(-Math.PI/2).translate(1.3,0,0),60,bendy(new T.MeshBasicMaterial({map:new T.CanvasTexture(c2),transparent:true,depthWrite:false})),false).m.receiveShadow=false;
  const v=WIN;v.style.cssText='position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 62% at 50% 50%,#0000 55%,#5a20105e 100%)';cv.after(v)}
 // wewnątrz światło jest mocniejsze i cienie głębsze, a na zjeżdżalni i w locie jasno jak na dworze
-const hemi=sc.children.find(o=>o.isHemisphereLight),SW={w:[3.3,.6,.3],z:[2.6,1.1,.48]},S1=new T.Color('#ffd9a6');sun.color.copy(S1);pools.slonce.m.material.opacity=.16;let swk=1;
+const hemi=sc.children.find(o=>o.isHemisphereLight),SW={w:[3.3,.6,.3],z:[2.6,1.1,.48]},S1=new T.Color('#ffd9a6');sun.color.copy(S1);pools.slonce.m.material.opacity=.42;let swk=1;
 function swiatlo(dt){swk=damp(swk,SUF.mat[S.place]&&!S.sky?1:0,3,dt);const q=i=>mixf(SW.z[i],SW.w[i],swk);sun.intensity=q(0);hemi.intensity=q(1);sc.environmentIntensity=q(2);const o=Math.round((.15+.85*swk)*20)/20;if(o!==wno)WIN.style.opacity=wno=o}
 // podłoga z lekko lśniących płytek: 6 na szerokość korytarza, wzór powtarza się co 4 rzędy
 function plytki(k){const w=192,c=document.createElement('canvas');c.width=w*6;c.height=w*4;const g=c.getContext('2d'),[a,b]={sklep:['#ffe6bd','#dfa873'],bank:['#fbf4df','#9fd0b6'],muzeum:['#f4ecf7','#c3aedb']}[k];let sd=5;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -445,7 +442,7 @@ let shT=0,shS=0;let DT=0;function view(dt){const CU=state==='cut'||state==='menu
  {const f=floors[S.place];f.visible=!S.sky;const a=Math.ceil((S.d-18)/(TILE*2))*TILE*2;f.position.set(0,0,-a-CFG.half*10)}
  for(const w of S.walls)for(let d=Math.max(Math.floor(w.a/4)*4,Math.floor((S.d-20)/4)*4);d<Math.min(w.b,S.d+84);d+=4)for(const s of[-1,1])put(widok&&w.p!=='zjezd'?'v_'+w.p+(d/4+(s>0?1:0)&1):'w_'+PLACES[w.p].walls,s*(CFG.half+.15),0,-d-2,0,s>0?0:Math.PI,0,1);
  for(const w of S.walls)if(SUF.mat[w.p])for(let d=Math.max(Math.floor(w.a/4),Math.floor((S.d-12)/4))*4;d<Math.min(w.b,S.d+70);d+=4)for(const s of[-1,1])put('kat',s*5.6,.02,-d-2,0,s>0?Math.PI:0,0,1);
- if(widok)for(const w of S.walls){if(!SUF.mat[w.p])continue;const n=Math.round((w.b-w.a)/SKLEP.len),L=(w.b-w.a)/n;for(let i=Math.max(0,Math.floor((S.d-16-w.a)/L));i<n;i++){const d=w.a+i*L;if(d>S.d+88)break;put('d_'+w.p,0,0,-d,0,0,0,1,1,L/SKLEP.len);put('slonce',1.5,.03,-d-L/2,0,0,0,6.4,1,9);if(d+L/2<S.d+40&&d+L/2>S.d+2)put('snop',0,.1,-d-L/2,0,0,0,1)}}
+ if(widok)for(const w of S.walls){if(!SUF.mat[w.p])continue;const n=Math.round((w.b-w.a)/SKLEP.len),L=(w.b-w.a)/n;for(let i=Math.max(0,Math.floor((S.d-16-w.a)/L));i<n;i++){const d=w.a+i*L;if(d>S.d+88)break;put('d_'+w.p,0,0,-d,0,0,0,1,1,L/SKLEP.len);put('slonce',.5,.03,-d-L/2,0,0,0,7,1,8.5);}}
  {const g=gate?.done&&gate.slots[0].k!=='dach',d=g?gate.d:S.end;if(!g)szczyt.material=SUF.end[S.place]||szczyt.material;szczyt.visible=!!(widok&&(g?gate.sz:SUF.end[S.place]&&!S.sky)&&d<S.d+90);szczyt.position.set(0,g?gate.sink*.9:0,-d-.45)}
  S.walls=S.walls.filter(w=>w.b>S.d-24);
  if(S.spi)for(let d=Math.floor((S.d-10)/13)*13;d<Math.min(S.end-8,S.d+84);d+=13){const q=Math.round(d/13),s=q%2?1:-1;if(d>S.start+6)put('cloud',s*(10.5+(q*7%5)),-1.2+(q*5%4)*.9,-d,0,q,0,1+(q*3%3)*.25)}
@@ -470,18 +467,20 @@ let shT=0,shS=0;let DT=0;function view(dt){const CU=state==='cut'||state==='menu
  if(gate){for(const{F,k}of gate.slots){F.f.position.y=-gate.sink;if(gate.done)F.f.rotation.x=-Math.min(.5,gate.sink*.1);for(const h of F.lv)h.rotation.y=damp(h.rotation.y,h.userData.q*(gate.d-S.d<11?1.75:.35),9,dt);if(k==='los'||k==='zjezd')F.top.rotation.y=Math.sin(S.t*3)*.5;}}
  for(const k in pools){const p=pools[k],M=p.m.instanceMatrix;p.near=p.c;if(p.f){M.array.set(p.f*16===p.far.length?p.far:p.far.subarray(0,p.f*16),p.c*16);p.c+=p.f}p.m.count=p.c;p.m.visible=p.c>0;if(p.c){M.clearUpdateRanges();M.addUpdateRange(0,p.c*16);M.needsUpdate=true}}
  // kolor powietrza
- swiatlo(dt); const fc=FC.set(P.fog);if(S.rush>0&&S.ride<=0&&state==='run')fc.lerp(RC,.55);if(S.alarm&&state==='run')fc.lerp(AC,.3+.2*Math.sin(S.alarm*4.2));sc.fog.color.lerp(fc,1-Math.exp(-3*dt));sc.background.copy(sc.fog.color);
+ swiatlo(dt); const fc=FC.set(widok&&GLAB[S.place]||P.fog);if(S.rush>0&&S.ride<=0&&state==='run')fc.lerp(RC,.55);if(S.alarm&&state==='run')fc.lerp(AC,.3+.2*Math.sin(S.alarm*4.2));sc.fog.color.lerp(fc,1-Math.exp(-3*dt));sc.background.copy(sc.fog.color);
  // kamera
  const land=cam.aspect>1?1:0,nk=widok*(1-(S.cs||0)),ky=mixf(9.6,land?6.5:7,nk),kz=mixf(13.2,land?11.6:11,nk);
  if(CU){const q=ease((cut.t-FALL-.13)/.7);cp.set(mixf(.1,0,q),mixf(4.3,widok?ky:8.4,q),mixf(land?11.5:13,widok?kz:12.8,q));ct.set(mixf(.15,0,q),mixf(land?3.1:2.6,1.3,q),mixf(1,-4,q));CP.copy(cp);CL.copy(ct)}
  else if(state==='over'&&S.over>.3){cp.set(0,heapH()+2.5,z+(land?9:10.5));ct.set(0,heapH()+(land?-.6:-2.6),z);const k=1-Math.exp(-5*dt);CP.lerp(cp,k);CL.lerp(ct,k)}
  else{const rg=S.rg=damp(S.rg||0,S.ride>0?1:0,5,dt),dp=S.dip||0;cp.set(S.x*mixf(.42,.66,nk),ky+rg*mixf(.9,.7,nk)-dp*mixf(1.2,.6,nk),z+kz+rg*1);ct.set(S.x*mixf(.34,.6,nk)+(S.curve||0)*mixf(1.9,.7,nk),mixf(1,land?1.9:1.1,nk)-dp*.4,z-mixf(5.6,land?6.5:5.5,nk));{const q=S.cs=damp(S.cs||0,S.sky?1:0,2.5,dt);cp.y+=(S.fy||0)*.4-q*1.3;cp.z+=q*.8;ct.y+=q*1.2+(S.fy||0)*.3}const k=T0<.9?1-Math.exp(-7*dt):1;const oz=CP.z;CP.lerp(cp,k);CL.lerp(ct,k);if(T0<.9){CP.z=mixf(oz-(S.cur||0)*dt,cp.z,1-Math.exp(-7*dt));CL.z=mixf(CL.z,ct.z,.4)}}
  shake*=Math.exp(-6*dt);shT+=dt;shS=damp(shS,Math.min(shake,.3),30,dt);cam.position.copy(CP).add(VS.set(Math.sin(shT*47)*shS*.55,Math.sin(shT*61+1)*shS*.8,0));cam.up.set(Math.sin((S.curve||0)*mixf(.07,.02,nk)+(S.cs||0)*cl((S.vx||0)*.012,-.09,.09)),1,0);cam.lookAt(CL);
- sun.position.set(-7,17,z+5);sun.target.position.set(0,0,z-4);
+ sun.position.set(-7+3.4*swk,17+2*swk,z+5-5.5*swk);sun.target.position.set(0,0,z-4);
  $('hud').style.opacity=CU||$('end').classList.contains('on')||state==='over'&&S.over>.8?0:1;drawHud();zadBieg();popStep(dt);{const q=state==='run'?cl(1-S.gap/3,0,1)*.9:0,d=$('danger');d.style.opacity=q;d.style.visibility=q>.01?'visible':'hidden'}$('hint').style.opacity=state==='run'&&S.hint>0&&!S.moved?1:0;nope=Math.max(0,nope-dt);$('tap').style.opacity=state==='run'&&S.tip>0&&S.balls?1:0;
  // szerszy obraz przy większej prędkości
  const fk=state==='run'?cl(((S.cur||S.v)/S.v-1)*26,0,widok?5:9):0;S.fov=damp(S.fov||0,fk,5,dt);cam.fov=baseFov+S.fov;cam.updateProjectionMatrix();
  ren.render(sc,cam)}
+// w przytulnym widoku koniec korytarza ginie w cieple, ale w cieniu: światło ma padać z góry
+const GLAB={sklep:'#a8713f',bank:'#7fa88d',muzeum:'#917bad'};
 const FC=new T.Color,RC=new T.Color('#ff9aa8'),AC=new T.Color('#ff7a6e');
 // rzeczy, które wpadają między kamerę a Tobo, maleją, żeby zawsze było go widać
 let SX=0,SY=0,SK=0;function odslon(x,y,z){if(!SK)return 1;const dz=z+S.d;if(dz<.4||dz>12)return 1;const f=dz/SK,u=x-(SX+(CP.x-SX)*f),v=y-(SY+(CP.y-SY)*f),q=(Math.hypot(u,v*.85)-1.25*(1-f))/.9;return q>=1?1:Math.max(.16,q)}

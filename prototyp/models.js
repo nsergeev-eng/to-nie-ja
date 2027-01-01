@@ -169,7 +169,7 @@ export function makeCeiling(){const{a,y,r,len}=SKLEP,N=14,K=4,P=[],U=[],I=[];for
  const mat={},end={};for(const k in DACH){const D=DACH[k],W=1024,H=768,[c,g]=plot(W,H),G=g.createLinearGradient(0,0,W,0);G.addColorStop(0,D.t[0]);G.addColorStop(.35,D.t[1]);G.addColorStop(.65,D.t[1]);G.addColorStop(1,D.t[0]);g.fillStyle=G;g.fillRect(0,0,W,H);
   g.fillStyle=D.line;for(const x of[.1,.24,.76,.9])g.fillRect(x*W-4,0,8,H);for(const x of[.17,.83])for(const q of[.27,.73]){g.strokeStyle=D.line;g.lineWidth=7;g.strokeRect(x*W-50,q*H-130,100,260)}
   g.fillStyle=D.rib2;g.fillRect(0,0,W,24);g.fillRect(0,H-24,W,24);g.fillStyle=D.rib;g.fillRect(0,0,W,17);g.fillRect(0,H-17,W,17);okno(g,W/2,H/2,190,215,D);mat[k]=bendy(new T.MeshBasicMaterial({map:tex(c)}));
-  const[c2,g2]=plot(768,468),G2=g2.createRadialGradient(384,190,60,384,190,460);G2.addColorStop(0,'#fff3cf');G2.addColorStop(.45,D.t[1]);G2.addColorStop(1,D.t[0]);g2.fillStyle=G2;g2.fillRect(0,0,768,468);const pm=768/(2*a),oy=468-(y+r-3.6-3.9-.1)*0-(8.15-3.6)*468/(y+r-3.6);okno(g2,384,oy,3.05*pm,1.75*468/(y+r-3.6),D);
+  const[c2,g2]=plot(768,468),G2=g2.createRadialGradient(384,190,60,384,190,460);G2.addColorStop(0,D.t[1]);G2.addColorStop(1,D.t[0]);g2.fillStyle=G2;g2.fillRect(0,0,768,468);const pm=768/(2*a),oy=468-(y+r-3.6-3.9-.1)*0-(8.15-3.6)*468/(y+r-3.6);okno(g2,384,oy,3.05*pm,1.75*468/(y+r-3.6),D);
   g2.strokeStyle=D.rib;g2.lineWidth=26;g2.beginPath();g2.ellipse(384,468-(y-3.6)*468/(y+r-3.6),384,r*468/(y+r-3.6),0,Math.PI,0);g2.stroke();end[k]=bendy(new T.MeshBasicMaterial({map:tex(c2)}))}
  return{geo,mat,szczyt:sz,end}}
 
