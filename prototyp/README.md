@@ -8,4 +8,4 @@ Słoń Tobo biegnie korytarzem, rozbija wszystko po drodze i ucieka przed lawin�
 
 Gra działa w przeglądarce i nie wymaga instalowania ani budowania. Ustawienia trudności są na początku pliku `game.js`.
 
-Biblioteka three.js (MIT) i czcionki Lilita One oraz Baloo 2 (OFL) mają własne licencje w folderach `lib` i `font`.
+Biblioteka three.js (MIT) i czcionki Ranchers oraz Courier Prime (OFL) mają własne licencje w folderach `lib` i `font`.
