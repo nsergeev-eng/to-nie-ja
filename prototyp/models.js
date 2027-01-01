@@ -11,8 +11,19 @@ export function bendy(m,gloss){m.onBeforeCompile=s=>{s.uniforms.uBend=bend;
   if(gloss)s.fragmentShader='varying float vGl;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.78,.2,vGl);')};
   m.customProgramCacheKey=()=>'bend'+(gloss?1:0);return m}
 
+// dziura w kształcie słonia: piksele ściany i drzwi w tym miejscu po prostu się nie rysują. x: środek, y: wielkość, z: włączona
+export const holeU={value:new T.Vector3(0,.8,0)};
+export function holey(m){const b=m.onBeforeCompile;m.onBeforeCompile=s=>{b(s);s.uniforms.uHole=holeU;
+  s.vertexShader='varying vec2 vH;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvH=vec2((modelMatrix*vec4(position,1.)).x,position.y);');
+  s.fragmentShader=`varying vec2 vH;uniform vec3 uHole;
+float el(vec2 p,float x,float y,float a,float b){return length((p-vec2(x,y))/vec2(a,b));}
+float eleph(vec2 p){p.x=abs(p.x);return min(min(el(p,0.,1.42,1.16,1.05),el(p,1.42,1.85,.66,.62)),min(el(p,.52,.42,.4,.5),el(p,0.,2.5,.12,.34)));}
+`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+if(uHole.z>.5){vec2 p=vec2(vH.x-uHole.x,vH.y-.05)/uHole.y;float a=atan(p.y-1.3,p.x),d=eleph(p)+.05*abs(fract(a*5.5)-.5)+.03*sin(a*23.);if(d<1.)discard;if(d<1.1)diffuseColor.rgb=vec3(1.,.9,.74);}`)};
+ m.side=T.DoubleSide;m.customProgramCacheKey=()=>'holey';return m}
+
 // ---------- atlas wzorów i kolorów ----------
-const COL={white:'#ffffff',cream:'#fff6e6',blue:'#3568c9',teal:'#3dbfae',gold:'#ffc21f',pig:'#ffb83a',wood:'#b8713f',wood2:'#83492a',red:'#ec6248',ink:'#2b2140',mint:'#a9dcc3',mint2:'#6fb79a',green:'#2f8a72',green2:'#3fa487',stone:'#77748a',stone2:'#55526a',steel:'#8d9bb0',steel2:'#4d596e',leaf:'#58b368',pot:'#e0784f',card:'#dca668',card2:'#c48a4c',bill:'#8fd6a0',brown:'#a4513c',brown2:'#bd6a50',sky:'#9cc7ef',sky2:'#5f93d6',pink:'#ff9db0',screen:'#bff3ff'};
+const COL={white:'#ffffff',cream:'#fff6e6',blue:'#3568c9',teal:'#3dbfae',gold:'#ffc21f',pig:'#ffb83a',wood:'#b8713f',wood2:'#83492a',red:'#ec6248',ink:'#2b2140',mint:'#a9dcc3',mint2:'#6fb79a',green:'#2f8a72',green2:'#3fa487',stone:'#77748a',stone2:'#55526a',steel:'#8d9bb0',steel2:'#4d596e',leaf:'#58b368',pot:'#e0784f',card:'#dca668',card2:'#c48a4c',bill:'#8fd6a0',butter:'#ffe25e',butter2:'#ffd23a',foil:'#dfe9f5',brown:'#a4513c',brown2:'#bd6a50',sky:'#9cc7ef',sky2:'#5f93d6',pink:'#ff9db0',screen:'#bff3ff'};
 const names=Object.keys(COL),PAT=['wave','dots','flower','inv','orange','no'];
 const uvOf={};
 export function eleIcon(c,x,y,k){c.save();c.translate(x,y);c.scale(k,k);c.fillStyle='#2e2a3a';const E=(a,b,p,q)=>{c.beginPath();c.ellipse(a,b,p,q,0,0,7);c.fill()};E(38,-2,92,66);E(-62,-30,54,52);for(const q of[-28,14,62,98])c.fillRect(q,30,32,78);c.strokeStyle='#2e2a3a';c.lineCap='round';c.lineWidth=27;c.beginPath();c.moveTo(-98,-22);c.bezierCurveTo(-128,20,-112,78,-138,84);c.stroke();c.lineWidth=9;c.beginPath();c.moveTo(126,-16);c.quadraticCurveTo(152,10,142,44);c.stroke();c.strokeStyle='#fff';c.lineWidth=8;c.beginPath();c.ellipse(-36,-26,34,42,.2,-1.7,2.5);c.stroke();c.restore()}
@@ -68,6 +79,7 @@ export function makeProps(){const pi=Math.PI,o={};
  {const b=B();b.box(1.25,2.3,.95,'sky2',[0,1.15,0],undefined,.25,.1);b.box(1.3,.34,1,'gold',[0,2.2,0],undefined,.3,.08);b.box(.85,.55,.06,'screen',[0,1.5,.48],undefined,.7);b.box(.9,.1,.3,'steel',[0,1.1,.55]);b.box(.6,.1,.06,'ink',[0,.75,.49]);b.box(.45,.02,.25,'bill',[0,.76,.6]);o.atm=b.geo}
  {const b=B();b.box(2.2,.14,1.05,'wood',[0,1.12,0]);b.box(.5,1.05,.95,'wood2',[-.75,.53,0]);b.box(.5,1.05,.95,'wood2',[.75,.53,0]);b.box(1.1,.7,.06,'wood2',[0,.72,-.4]);b.cyl(.05,.05,.5,'gold',[-.7,1.4,-.1],undefined,.7,8);b.add(new T.CylinderGeometry(.13,.3,.28,14,1),'green',[-.7,1.68,-.1],undefined,1,.3);for(let i=0;i<4;i++)b.box(.6,.07,.42,i%2?'cream':'white',[.45,1.23+i*.07,0],[0,i*.15,0],0,.01);o.desk=b.geo}
  {const b=B();b.box(1.7,1.8,1.35,'steel2',[0,.98,0],undefined,.45,.12);b.box(1.35,1.4,.1,'stone2',[0,1,.68],undefined,.5,.05);b.add(new T.TorusGeometry(.27,.05,8,20),'steel',[.1,1.05,.82],undefined,1,.8);for(let i=0;i<3;i++)b.box(.56,.07,.07,'steel',[.1,1.05,.82],[0,0,i*1.047],.8);b.cyl(.14,.14,.1,'steel',[-.42,1.05,.76],[pi/2,0,0],.8);for(const x of[-.6,.6])b.box(.3,.14,1.2,'ink',[x,.07,0]);o.safe=b.geo}
+ o.butter=B().cyl(.95,.8,.1,'white',[0,.06,0],undefined,.9,24).box(1.25,.5,.66,'butter',[0,.38,0],undefined,.55,.1).box(.5,.56,.72,'foil',[-.42,.38,0],undefined,.6,.08).box(.14,.3,.62,'butter2',[.78,.27,.02],[0,0,-.5],.55,.05).geo;o.smear=B().add(new T.SphereGeometry(1,12,6),'butter',[0,.02,0],undefined,[.5,.03,.75],.8).geo;o.plaster=B().add(new T.DodecahedronGeometry(.34),'cream').geo;
  o.ladder=(()=>{const b=B();for(const s of[-1,1]){b.box(.11,3.1,.16,'wood',[s*.55,1.5,.55],[-.28,0,0]);b.box(.09,3.05,.12,'wood2',[s*.5,1.5,-.5],[.3,0,0])}for(let i=0;i<5;i++)b.box(1.1,.09,.28,'wood',[0,.45+i*.52,.83-i*.145]);b.box(1.25,.13,.75,'wood',[0,3,.05]);return b.geo})();
  o.bird=(()=>{const b=B();b.sph('steel',[0,.3,0],[.2,.2,.3],.1);b.sph('steel2',[0,.55,.18],.14,.4,undefined,10);b.add(new T.ConeGeometry(.045,.13,8),'gold',[0,.53,.36],[pi/2,0,0]);for(const s of[-1,1]){b.sph('gold',[s*.1,.6,.25],.05,.5,undefined,8);b.sph('ink',[s*.125,.6,.27],.028,.5,undefined,6);b.cyl(.015,.015,.16,'red',[s*.08,.08,0],undefined,0,6)}b.box(.16,.05,.3,'steel2',[0,.27,-.35],[.2,0,0]);return b.geo})();
  // odłamki
@@ -80,7 +92,6 @@ export function makeWalls(){const mk=(a,b,c,d)=>{const k=B();k.box(.3,5.6,4,a,[0
 
 // ---------- fasady z drzwiami ----------
 const leaf=(dw,y0,arch,top)=>{const S=new T.Shape();S.moveTo(0,0);S.lineTo(dw/2,0);S.lineTo(dw/2,arch?y0+dw/2:top);if(arch)S.absarc(dw/2,y0,dw/2,Math.PI/2,Math.PI,false);else S.lineTo(0,top);S.closePath();return S};
-function hole(cx,cy,k){const P=[[0,1.42,1.16,1.05],[-1.42,1.85,.66,.62],[1.42,1.85,.66,.62],[-.52,.42,.4,.5],[.52,.42,.4,.5]],pts=[];for(let i=0;i<150;i++){const t=i/150*Math.PI*2,c=Math.cos(t),s=Math.sin(t);let m=0;for(const[x,y,a,b]of P){const Y=y-1.25,A=c*c/a/a+s*s/b/b,Bq=-2*(c*x/a/a+s*Y/b/b),C=x*x/a/a+Y*Y/b/b-1,d=Bq*Bq-4*A*C;if(d>0)m=Math.max(m,(-Bq+Math.sqrt(d))/(2*A))}m+=i%3?.0:.05;pts.push(new T.Vector2(cx+c*m*k,cy+(1.25+s*m)*k))}return new T.Path(pts)}
 export const DOOR=3.5;
 export function makeFacade(kind,font){const bank=kind==='bank',w=5.6,dw=DOOR,y0=1.5,top=3.3,g=new T.Group,b=B(),st=bank?'mint':'cream',st2=bank?'mint2':'blue',col='white';
  const S=new T.Shape();S.moveTo(-w/2,0);S.lineTo(w/2,0);S.lineTo(w/2,4.6);S.lineTo(-w/2,4.6);S.closePath();const D=new T.Path();D.moveTo(-dw/2,0);D.lineTo(-dw/2,bank?top:y0);if(!bank)D.absarc(0,y0,dw/2,Math.PI,0,true);else D.lineTo(dw/2,top);D.lineTo(dw/2,0);D.closePath();S.holes.push(D);
@@ -90,11 +101,11 @@ export function makeFacade(kind,font){const bank=kind==='bank',w=5.6,dw=DOOR,y0=
  g.userData.geo=b;const P=makeFacade.props;g.userData.top=P[bank?'pig':'pot'];
  const c=document.createElement('canvas');c.width=1024;c.height=140;const x=c.getContext('2d');x.fillStyle=bank?'#6fb79a':'#3568c9';x.fillRect(0,0,1024,140);x.font='112px '+font;x.textAlign='center';x.textBaseline='middle';x.fillStyle=bank?'#fff3c4':'#fff';x.letterSpacing='12px';x.fillText(bank?'BANK':'PORCELANA',518,76);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
  g.userData.sign=t;
- const shut=B(),broke=B(),H=.18,ex=(s,o)=>new T.ExtrudeGeometry(s,{depth:H,bevelEnabled:false,curveSegments:14,...o});
- const full=new T.Shape();full.moveTo(-dw/2,0);full.lineTo(dw/2,0);full.lineTo(dw/2,top);full.lineTo(-dw/2,top);full.closePath();const cut=full.clone();cut.holes.push(hole(0,.1,.8));
- shut.add(ex(full),'green',[0,0,-.1]);broke.add(ex(cut),'green',[0,0,-.1]);for(const s of[-1,1])for(const[y,h]of[[.85,1],[2.35,1.3]])shut.box(1.2,h,.08,'green2',[s*.86,y,.1]);for(const s of[-1,1])shut.sph('gold',[s*.18,1.5,.2],.1,.7);shut.box(.04,top,.03,'ink',[0,top/2,.1]);
+ const shut=B(),H=.18,ex=(s,o)=>new T.ExtrudeGeometry(s,{depth:H,bevelEnabled:false,curveSegments:14,...o});
+ const full=new T.Shape();full.moveTo(-dw/2,0);full.lineTo(dw/2,0);full.lineTo(dw/2,top);full.lineTo(-dw/2,top);full.closePath();
+ shut.add(ex(full),'green',[0,0,-.1]);for(const s of[-1,1])for(const[y,h]of[[.85,1],[2.35,1.3]])shut.box(1.2,h,.08,'green2',[s*.86,y,.1]);for(const s of[-1,1])shut.sph('gold',[s*.18,1.5,.2],.1,.7);shut.box(.04,top,.03,'ink',[0,top/2,.1]);
  const lf=B().add(ex(leaf(dw-.06,y0,1,top)),'sky2',[0,0,-.09]).box(1,1,.08,'sky',[dw*.25,.8,.12]).sph('gold',[dw*.44,1.3,.17],.1,.7).geo;
- g.userData.parts={body:b.geo,shut:shut.geo,broke:broke.geo,leaf:lf};return g}
+ g.userData.parts={body:b.geo,shut:shut.geo,leaf:lf};return g}
 
 // ---------- słoń ----------
 const dec=(s,C)=>{const a=atob(s),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return new C(u.buffer)};

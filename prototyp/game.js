@@ -1,7 +1,7 @@
 // „To nie ja!” prototyp. Logika gry, kamera, lawina, scenka startowa i dźwięk. Modele są w models.js.
 import * as T from 'three';
 import {RoomEnvironment} from './lib/RoomEnvironment.js';
-import {makeAtlas,makeProps,makeWalls,makeFacade,Elephant,bend,bendy,DOOR} from './models.js';
+import {makeAtlas,makeProps,makeWalls,makeFacade,Elephant,bend,bendy,holey,holeU,DOOR} from './models.js';
 const $=i=>document.getElementById(i),R=Math.random,rr=(a,b)=>a+(b-a)*R(),pick=a=>a[Math.floor(R()*a.length)],cl=(x,a,b)=>Math.min(b,Math.max(a,x)),mixf=(a,b,t)=>a+(b-a)*t,ease=t=>{t=cl(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 
 // ================= USTAWIENIA DO STROJENIA =================
@@ -13,6 +13,7 @@ const CFG={
  bigSlow:.62,bigTime:.3,hardSlow:.25,hardTime:.5, // chwilowe zwolnienie słonia
  combo2:40,combo3:120,comboTime:2,          // po ilu trafieniach x2 i x3, po ilu sekundach przerwy mnożnik spada
  rageLight:.0125,rageBig:.035,rageTime:5,rageSpeed:1.35,calm:6, // szał
+ spinTime:1.7,spinR:2.9,butter:.6, // masło: czas wirowania, zasięg, szansa na masło w jednym miejscu
  section:230,                              // długość miejsca w metrach
  half:5.6,limit:4.25};                     // połowa szerokości korytarza i zakres ruchu słonia
 const FX=[{n:.45,shake:.35,slow:0},{n:1,shake:1,slow:1},{n:1.8,shake:1.8,slow:1}];
@@ -23,6 +24,7 @@ const ITEMS={
  plates:{n:'Stos talerzy',k:'L',v:6,w:.55,s:[['shardB',8]]},pot:{n:'Czajniczek',k:'L',v:6,w:.55,s:[['shard',6]]},pot2:{n:'Czajniczek',k:'L',v:6,w:.55,s:[['shard',6]]},
  vase:{n:'Wazon',k:'L',v:8,w:.55,s:[['shard',7]]},vase2:{n:'Wazon',k:'L',v:8,w:.55,s:[['shardB',7]]},vaseO:{n:'Wazon malowany',k:'L',v:20,w:.6,s:[['shardO',12],['shard',3]],hot:1},
  tower:{n:'Wieża filiżanek',k:'L',v:8,w:.5,s:[['shard',5],['shardB',4],['shardO',2]]},chair:{n:'Krzesło',k:'L',v:10,w:.6,top:1,s:[]},carton:{n:'Karton',k:'L',v:3,w:.6,top:1,s:[['chip',2]]},
+ butter:{n:'Masło',k:'L',v:5,w:.95,d:.8,s:[]},
  sign:{n:'Zakaz słoni',k:'L',v:12,w:.6,top:1,s:[]},
  shelf:{n:'Regał porcelany',k:'B',v:30,w:.6,d:1.1,top:1,s:[['shard',12],['shardB',8],['plank',5]]},shelf2:{n:'Regał porcelany',k:'B',v:30,w:.6,d:1.1,top:1,s:[['shard',12],['shardB',8],['plank',5]]},
  kredens:{n:'Kredens',k:'B',v:50,w:1.15,d:.55,s:[['plank',10],['metal',8],['shard',8],['shardO',5]]},
@@ -43,12 +45,12 @@ const sun=new T.DirectionalLight('#ffdca8',2.5);sun.castShadow=true;sun.shadow.m
 let dpr=Math.min(devicePixelRatio||1,2);
 let baseFov=60;function fit(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(dpr);ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=baseFov=cl(2*Math.atan(9/(32*cam.aspect))*57.3,40,66);cam.updateProjectionMatrix()}addEventListener('resize',fit);
 
-const atlas=makeAtlas(),MAT=bendy(new T.MeshStandardMaterial({map:atlas,roughness:.5}),1),props=makeProps();makeFacade.props=props;
+const atlas=makeAtlas(),MAT=bendy(new T.MeshStandardMaterial({map:atlas,roughness:.5}),1),HMAT=holey(bendy(new T.MeshStandardMaterial({map:atlas,roughness:.5}),1)),props=makeProps();makeFacade.props=props;
 // pula: jedna siatka rysowana wiele razy
 const M4=new T.Matrix4,Z4=new T.Matrix4().makeScale(0,0,0),VP=new T.Vector3,VS=new T.Vector3,QT=new T.Quaternion,EU=new T.Euler,pools={};
 function pool(name,geo,n,mat=MAT,sh=true){const m=new T.InstancedMesh(geo,mat,n);m.frustumCulled=false;m.castShadow=sh;m.receiveShadow=true;m.count=0;m.instanceMatrix.setUsage(T.DynamicDrawUsage);sc.add(m);return pools[name]={m,n,c:0}}
 function put(name,x,y,z,rx,ry,rz,s,sy=s){const p=pools[name];if(p.c>=p.n)return;M4.compose(VP.set(x,y,z),QT.setFromEuler(EU.set(rx,ry,rz)),VS.set(s,sy,s));p.m.setMatrixAt(p.c++,M4)}
-const CAP={shard:330,shardB:220,shardO:110,coin:170,bill:150,plank:110,chip:60,metal:90,leafy:60,stoney:60,shelf:34,shelf2:34,cup:60,cup2:50,vase:50,vase2:50,pot:40,pot2:40,chair:60,carton:40,pig:40};
+const CAP={shard:330,shardB:220,shardO:110,coin:170,bill:150,plank:110,chip:60,metal:90,leafy:60,stoney:60,plaster:60,smear:40,shelf:34,shelf2:34,cup:60,cup2:50,vase:50,vase2:50,pot:40,pot2:40,chair:60,carton:40,pig:40};
 for(const k in props)pool(k,props[k],CAP[k]||24);
 {const w=makeWalls();pool('w_sklep',w.sklep,70,MAT,false);pool('w_bank',w.bank,70,MAT,false)}
 // kurz
@@ -67,8 +69,9 @@ const tobo=new Elephant;sc.add(tobo.root);tobo.root.traverse(o=>o.frustumCulled=
 let S,state='load',items=[],bits=[],dust=[],heap=[],gate=null,facades={},fx=1,sndOn=true,best=0,tiltX=0,keys={},last=0,acc=0,shake=0,T0=0,pops=[];
 try{best=+localStorage.getItem('tnj-rekord')||0;const f=localStorage.getItem('tnj-efekty');if(f!==null)fx=cl(+f,0,2);sndOn=localStorage.getItem('tnj-dzwiek')!=='0'}catch{}
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-function reset(){S={d:0,x:0,tx:0,vx:0,t:0,v:CFG.speed,gap:CFG.gapStart,pull:0,safe:0,boost:0,punch:0,slow:0,slowK:1,combo:0,ct:0,sum:0,shown:0,rage:0,raging:0,calm:0,big:1,place:'sklep',next:0,end:0,lane:2,row:0,curve:0,ev:null,evs:[],phase:0,count:{},bonk:0,sign:0,hint:3.2,near:0,over:0,rooms:1,bumpT:0,walls:[]};items=[];bits=[];dust=[];pops.forEach(p=>p.e.remove());pops=[];bend.value.set(0,0);hideGate();room('sklep',0,1);drawHud(1)}
+function reset(){S={d:0,x:0,tx:0,vx:0,t:0,v:CFG.speed,gap:CFG.gapStart,spin:0,ang:0,dizzy:0,pull:0,safe:0,boost:0,punch:0,slow:0,slowK:1,combo:0,ct:0,sum:0,shown:0,rage:0,raging:0,calm:0,big:1,place:'sklep',next:0,end:0,lane:2,row:0,curve:0,ev:null,evs:[],phase:0,count:{},bonk:0,sign:0,hint:3.2,near:0,over:0,rooms:1,bumpT:0,walls:[]};items=[];bits=[];dust=[];pops.forEach(p=>p.e.remove());pops=[];bend.value.set(0,0);hideGate();room('sklep',0,1);drawHud(1)}
 function room(place,from,first){S.place=place;S.start=from;S.end=from+CFG.section;S.next=from+(first?22:15);S.wallNext=from+(first?-16:1);S.bigNext=S.next+18;S.hardNext=S.next+(first?45:12);
+ S.butterAt=R()<CFG.butter?from+rr(first?55:40,170):1e9;
  // zakręty, esy i zjazdy w losowej kolejności
  S.evs=[];let e=from+(first?46:34),pv='';while(e<S.end-62){let k=pick(['turn','turn','s','slide','slide']);if(k===pv&&k!=='turn')k='turn';pv=k;const l={turn:36,s:62,slide:44}[k];if(e+l>S.end-22)break;S.evs.push({k,a:e,b:e+l,dir:R()<.5?-1:1});e+=l+rr(20,33)}
  S.walls=S.walls.filter(w=>w.b>S.d-22);S.walls.push({a:first?from-40:from,b:S.end,p:place})}
@@ -78,8 +81,12 @@ const add=(t,x,d,o={})=>items.push({t,x,d,y:0,rx:0,ry:0,rz:0,s:1,on:1,...o});
 // strefa zakrętu (z zapasem przed wejściem i po wyjściu): tylko małe rzeczy na podłodze
 const inTurn=d=>S.evs.some(e=>e.k!=='slide'&&d>e.a-7&&d<e.b+13);
 const crv=(e,d)=>{const u=(d-e.a)/(e.b-e.a);return e.dir*(e.k==='s'?Math.sin(u*6.283):Math.sin(u*3.1416))};
+// masło i dużo rzeczy za nim, żeby było co zbijać podczas wirowania
+function butterZone(d){S.butterAt=1e9;const P=PLACES[S.place],l=S.lane<2?3:S.lane>2?1:pick([1,3]);add('butter',LX[l],d+3,{ry:rr(-.4,.4)});add(pick(P.light),LX[S.lane],d+2,{});
+ for(let q=d+7;q<d+29;q+=2.5){const tr=S.lane;for(let i=0;i<5;i++){if(i===tr||R()<.62)add(R()<.14?pick(P.hot):pick(P.light),LX[i]+rr(-.25,.25),q+rr(-.5,.5),{ry:rr(-.6,.6)})}if(R()<.3){const e=tr<2?4:0;add(pick(P.big),LX[e],q+1.2)}}
+ S.next=d+32;S.hardNext=Math.max(S.hardNext,d+40);S.bigNext=Math.max(S.bigNext,d+38)}
 function spawn(){const P=PLACES[S.place],far=S.d+78;
- while(S.next<Math.min(far,S.end-13)){const d=S.next,inS=S.evs.find(e=>d>e.a-4&&d<e.b+4);
+ while(S.next<Math.min(far,S.end-13)){if(S.next>S.butterAt&&!S.evs.some(e=>S.next>e.a-34&&S.next<e.b+8)&&S.next<S.end-48){butterZone(S.next);continue}const d=S.next,inS=S.evs.find(e=>d>e.a-4&&d<e.b+4);
   if(R()<.55)S.lane=cl(S.lane+(R()<.5?-1:1),0,4);const hot=R()<.13,t=hot?pick(P.hot):pick(P.light);
   add(t,LX[S.lane]+rr(-.25,.25),d,{ry:t==='pig'?rr(-.5,.5):t==='rope'?0:rr(-.6,.6)});
   const free=[0,1,2,3,4].filter(l=>Math.abs(l-S.lane)>=2);
@@ -93,18 +100,19 @@ function spawn(){const P=PLACES[S.place],far=S.d+78;
  if(!gate&&S.end<S.d+80)showGate()}
 
 // ================= DRZWI =================
-function buildFacades(){for(const k of['bank','sklep']){const f=makeFacade(k,'Lilita'),p=f.userData.parts,mk=(g,par=f)=>{const m=new T.Mesh(g,MAT);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;par.add(m);return m};
-  mk(p.body);const top=mk(f.userData.top);top.position.set(0,6.1,.35);top.scale.setScalar(k==='bank'?1.15:1.9);const s=new T.Mesh(new T.PlaneGeometry(4.6,.63),bendy(new T.MeshStandardMaterial({map:f.userData.sign,roughness:.7})));s.position.set(0,4.27,.97);s.frustumCulled=false;f.add(s);
+function buildFacades(){for(const k of['bank','sklep']){const f=makeFacade(k,'Lilita'),p=f.userData.parts,mk=(g,par=f,mt=HMAT)=>{const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;par.add(m);return m};
+  mk(p.body);const top=mk(f.userData.top,f,MAT);top.position.set(0,6.1,.35);top.scale.setScalar(k==='bank'?1.15:1.9);const s=new T.Mesh(new T.PlaneGeometry(4.6,.63),bendy(new T.MeshStandardMaterial({map:f.userData.sign,roughness:.7})));s.position.set(0,4.27,.97);s.frustumCulled=false;f.add(s);
   const bg=new T.Mesh(new T.PlaneGeometry(5.5,4.4),bendy(new T.MeshBasicMaterial({color:k==='bank'?'#ffe08a':'#ffe9c4'})));bg.position.set(0,2.2,-1.6);bg.frustumCulled=false;f.add(bg);
-  const shut=mk(p.shut),broke=mk(p.broke),lv=[-1,1].map(q=>{const h=new T.Group;h.position.set(q*DOOR/2,0,0);h.scale.x=-q;f.add(h);mk(p.leaf,h);h.userData.q=q;return h});
-  f.visible=false;sc.add(f);facades[k]={f,bg,shut,broke,lv,k}}}
-function showGate(){const side=R()<.5?-1:1;gate={d:S.end,side,done:0,sink:0,t:0};for(const k in facades){const F=facades[k],s=k==='bank'?side:-side;F.s=s;F.f.visible=true;F.f.position.set(s*2.82,0,-gate.d);F.f.rotation.set(0,0,0);F.bg.visible=true;const closed=k==='bank';F.shut.visible=closed;F.broke.visible=false;for(const h of F.lv){h.visible=!closed;h.rotation.y=h.userData.q*.35}}}
+  const shut=mk(p.shut),lv=[-1,1].map(q=>{const h=new T.Group;h.position.set(q*DOOR/2,0,0);h.scale.x=-q;f.add(h);mk(p.leaf,h);h.userData.q=q;return h});
+  f.visible=false;sc.add(f);facades[k]={f,bg,shut,lv,k}}}
+function showGate(){holeU.value.z=0;const side=R()<.5?-1:1;gate={d:S.end,side,done:0,sink:0,t:0};for(const k in facades){const F=facades[k],s=k==='bank'?side:-side;F.s=s;F.f.visible=true;F.f.position.set(s*2.82,0,-gate.d);F.f.rotation.set(0,0,0);F.bg.visible=true;const closed=k==='bank';F.shut.visible=closed;for(const h of F.lv){h.visible=!closed;h.rotation.y=h.userData.q*.35}}}
 function hideGate(){gate=null;for(const k in facades)facades[k].f.visible=false}
-function passGate(){const wall=S.raging>0&&Math.abs(S.x)<1.15,k=wall?pick(['bank','sklep']):S.x*gate.side>0?'bank':'sklep',F=facades[k];gate.done=1;gate.k=k;S.rooms++;
+// Tobo biegnie tam, gdzie jest większa część dziury. Równo w drzwiach przechodzi drzwiami, obok nich przebija ścianę.
+function passGate(){const side=S.x>=0?1:-1,k=side===gate.side?'bank':'sklep',F=facades[k],off=Math.abs(S.x-side*2.82),wall=off>1.05,shut=k==='bank';gate.done=1;gate.k=k;gate.wall=wall;S.rooms++;
  for(const q in facades)facades[q].bg.visible=false;
- if(wall||k==='bank'){if(!wall){F.shut.visible=false;F.broke.visible=true}burst(S.x,1.3,-gate.d,[['plank',16],['chip',10],...(wall?[['stoney',16]]:[])],9);hitFx(1.2);snd.crash(1.3);if(wall){gain(100,'Ściana');popup('+'+S.last+' zł',S.x,3)}else gain(40,'Drzwi banku')}else{snd.crash(.4);for(const h of F.lv)h.open=1}
-S.boost=1;for(let i=0;i<14;i++)puff(S.x+rr(-2.4,2.4),rr(.3,2.6),-gate.d+rr(-1,1),rr(1.4,2.8));
- S.pull=0;S.safe=0;S.evs=[];room(k,gate.d)}
+ if(wall||shut){holeU.value.set(S.x,S.raging>0?1.25:.86,1);burst(S.x,1.5,-gate.d,wall?[['plaster',18],['chip',8],['stoney',8]]:[['plank',16],['chip',10]],9);flash(S.x,1.6,-gate.d+.8,5.5);hitFx(wall?1.5:1.1);stop=.05*FX[fx].slow;S.punch=1;snd.crash(1.4);gain(wall?60:40,wall?'Ściana':'Drzwi banku');popup('+'+S.last+' zł',S.x,3.2)}else{snd.crash(.4);for(const h of F.lv)h.open=1}
+ S.boost=1;for(let i=0;i<8;i++)puff(S.x+(i%2?1:-1)*rr(1.9,2.9),rr(.1,.9),-gate.d+rr(0,1),rr(1,1.7));
+ S.pull=wall&&S.raging<=0&&S.spin<=0?CFG.bigPull:0;S.safe=0;S.evs=[];room(k,gate.d)}
 
 // ================= ROZBIJANIE =================
 function puff(x,y,z,s){if(dust.length<88)dust.push({x,y,z,s,t:0,l:rr(.5,.9),vy:rr(.4,1.4),vx:rr(-.8,.8)})}
@@ -116,13 +124,14 @@ let stop=0,ring=0,flashes=[];
 function flash(x,y,z,s){if(fx===0)s*=.6;if(flashes.length<10)flashes.push({x,y,z,s,t:0,r:rr(0,3)})}
 function popup(t,x,y){while(pops.length>1)pops.shift().e.remove();const e=document.createElement('div');e.className='pop';e.textContent=t;document.body.append(e);pops.push({e,x,y,d:S.d+1,t:0})}
 function hit(it){const I=ITEMS[it.t],rage=S.raging>0,z=-it.d;
- if(I.k==='H'&&!rage){S.x+=Math.sign(S.x-it.x||1)*.35;S.tx=S.x+Math.sign(S.x-it.x||1)*1.2;it.cool=1;if(S.gap-S.pull<CFG.danger)S.pull=S.gap+1;else S.pull=Math.max(S.pull,S.gap-CFG.hardTo);S.safe=CFG.recoverWait;stop=.06*FX[fx].slow;S.slow=CFG.hardTime;S.slowK=CFG.hardSlow;S.combo=0;S.ct=0;S.bonk=.9;S.bumpT=.35;hitFx(1);snd.bonk();puff(S.x,1.2,-S.d-1,1.6);return}
+ if(it.t==='butter'){it.on=0;S.spin=CFG.spinTime;S.combo++;S.ct=CFG.comboTime;gain(5,'Masło');snd.slip();S.punch=1;for(let i=0;i<7;i++)bits.push({k:'smear',x:it.x+rr(-.5,.5),y:.3,z:z-rr(0,6),vx:0,vy:0,vz:0,rx:0,ry:rr(0,6),rz:0,w:0,w2:0,s:rr(.6,1.3),t:0,flat:1});return}
+ if(I.k==='H'&&!rage&&!(S.spin>0)){S.x+=Math.sign(S.x-it.x||1)*.35;S.tx=S.x+Math.sign(S.x-it.x||1)*1.2;it.cool=1;if(S.gap-S.pull<CFG.danger)S.pull=S.gap+1;else S.pull=Math.max(S.pull,S.gap-CFG.hardTo);S.safe=CFG.recoverWait;stop=.06*FX[fx].slow;S.slow=CFG.hardTime;S.slowK=CFG.hardSlow;S.combo=0;S.ct=0;S.bonk=.9;S.bumpT=.35;hitFx(1);snd.bonk();puff(S.x,1.2,-S.d-1,1.6);return}
  it.on=0;S.combo++;S.ct=CFG.comboTime;
  if(I.k==='H'){S.punch=1;stop=.05*FX[fx].slow;flash(it.x,1.5,z+.6,5);burst(it.x,1.2,z,[['stoney',14],['metal',it.t==='safe'?8:0],['coin',it.t==='safe'?24:0]].filter(a=>a[1]),9);gain(40,it.t==='safe'?'Sejf':it.t==='filar'?'Filar':'Kamienna lada');popup('+'+S.last+' zł',it.x,2.6);snd.crash(1.4);hitFx(1.3);for(let i=0;i<5;i++)puff(it.x+rr(-1,1),rr(.3,2),z,2.2);return}
  const a=gain(I.v,I.n);
- if(I.k==='B'){if(!rage&&!inTurn(it.d)){S.slow=CFG.bigTime;S.slowK=CFG.bigSlow;S.pull+=S.t-(S.lastBig??-9)<.9?CFG.bigPull*.25:CFG.bigPull;S.safe=CFG.recoverWait;S.lastBig=S.t}stop=.045*FX[fx].slow;S.punch=1;flash(it.x,1.5,z+.6,4.2);ring=1;for(const o of items)if(o.on&&o!==it&&ITEMS[o.t].k==='L'&&Math.abs(o.d-it.d)<2.1&&Math.abs(o.x-it.x)<2.3)o.fuse=.05+.05*Math.hypot(o.d-it.d,o.x-it.x);if(it.wall&&it.t.startsWith('shelf'))for(let i=0;i<5;i++)bits.push({k:pick(['pot','vase','cup','vase2','pot2']),x:it.x-it.wall*.5,y:rr(1.3,3.6),z:z+rr(-1,1),vx:-it.wall*rr(2,7),vy:rr(1,5),vz:-S.v*rr(.55,1),rx:0,ry:rr(0,6),rz:0,w:rr(-8,8),w2:rr(-8,8),s:.85,t:0,piv:.35,brk:1});popup('+'+a+' zł',it.x*.8,2.6);hitFx(.9);snd.crash(1);for(let i=0;i<5;i++)puff(it.x+rr(-.8,.8),rr(.2,2),z+rr(-.6,.6),rr(1.4,2.4))}else{snd.smash(it.t,S.combo);S.punch=Math.max(S.punch,I.hot?.8:.45);flash(it.x,.7,z+.5,I.hot?3:1.7);hitFx(I.hot?.4:.12);puff(it.x,.3,z,1.2);if(I.hot)stop=.025*FX[fx].slow}
+ if(I.k==='B'){if(!rage&&!(S.spin>0)&&!inTurn(it.d)){S.slow=CFG.bigTime;S.slowK=CFG.bigSlow;S.pull+=S.t-(S.lastBig??-9)<.9?CFG.bigPull*.25:CFG.bigPull;S.safe=CFG.recoverWait;S.lastBig=S.t}stop=.045*FX[fx].slow;S.punch=1;flash(it.x,1.5,z+.6,4.2);ring=1;for(const o of items)if(o.on&&o!==it&&ITEMS[o.t].k==='L'&&Math.abs(o.d-it.d)<2.1&&Math.abs(o.x-it.x)<2.3)o.fuse=.05+.05*Math.hypot(o.d-it.d,o.x-it.x);if(it.wall&&it.t.startsWith('shelf'))for(let i=0;i<5;i++)bits.push({k:pick(['pot','vase','cup','vase2','pot2']),x:it.x-it.wall*.5,y:rr(1.3,3.6),z:z+rr(-1,1),vx:-it.wall*rr(2,7),vy:rr(1,5),vz:-S.v*rr(.55,1),rx:0,ry:rr(0,6),rz:0,w:rr(-8,8),w2:rr(-8,8),s:.85,t:0,piv:.35,brk:1});popup('+'+a+' zł',it.x*.8,2.6);hitFx(.9);snd.crash(1);for(let i=0;i<5;i++)puff(it.x+rr(-.8,.8),rr(.2,2),z+rr(-.6,.6),rr(1.4,2.4))}else{snd.smash(it.t,S.combo);S.punch=Math.max(S.punch,I.hot?.8:.45);flash(it.x,.7,z+.5,I.hot?3:1.7);hitFx(I.hot?.4:.12);puff(it.x,.3,z,1.2);if(I.hot)stop=.025*FX[fx].slow}
  if(!rage&&S.calm<=0)S.rage=Math.min(1,S.rage+(I.k==='B'?CFG.rageBig:CFG.rageLight));
- burst(it.x,I.k==='B'?1.4:.5,z,I.s,rage?9:I.k==='B'?7.5:6.2);
+ burst(it.x,I.k==='B'?1.4:.5,z,I.s,rage||S.spin>0?9:I.k==='B'?7.5:6.2);
  if(I.top){const o=Math.sign(it.x-S.x)||1;if(it.wall)bits.push({k:it.t,big:1,x:it.x,y:0,z,vx:0,vy:0,vz:-S.v*.25,rx:0,ry:it.ry,rz:0,w:0,w2:0,s:1,fall:it.wall,t:0});else bits.push({k:it.t,x:it.x,y:.5,z,vx:o*rr(1,3.6),vy:rr(4.5,7.5),vz:-S.v*rr(.75,1.1),rx:it.rx,ry:it.ry,rz:0,w:rr(-9,-4),w2:rr(-5,5),s:1,t:0,piv:.6})}}
 function startRage(){S.raging=CFG.rageTime;S.rage=1;hitFx(1);snd.rage();popup('!!!',S.x,3.4)}
 
@@ -142,6 +151,7 @@ let ac,noise,out,rum;const snd={
  n(f,q,v,l,type='bandpass',w=0){if(!ac||!sndOn||ac.state!=='running')return;const t=ac.currentTime+w,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+l);s.connect(b).connect(g).connect(out);s.start(t,R()*.5,l+.02)},
  o(f,f2,v,l,type='sine',w=0){if(!ac||!sndOn||ac.state!=='running')return;const t=ac.currentTime+w,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+l);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(g).connect(out);o.start(t);o.stop(t+l+.02)},
  smash(t,c){const k=2**([0,2,4,7,9][c%5]/12+Math.min(2,Math.floor(c/10)*.25));if(t==='pig'||t==='cash'){for(let i=0;i<5;i++)snd.o(1500*rr(.9,1.5),1400,.13,.16,'triangle',i*.045);snd.n(3000,1,.2,.1)}else if(ITEMS[t].top||t==='plant'){snd.o(190*k,90,.5,.1,'triangle');snd.n(900,1,.35,.09)}else{snd.o(150,55,.45,.09);snd.n(rr(1400,2200),1.2,.5,.07);snd.n(rr(3600,5600),2,.65,.2);for(let i=0;i<5;i++)snd.o(1250*k*rr(.98,1.5),900*k,.12,.12,'sine',i*.022)}},
+ slip(){snd.o(500,1500,.35,.25);snd.o(1500,300,.35,.9,'sine',.22);snd.n(1800,3,.25,.5)},
  skid(){snd.o(900,620,.1,.35,'sawtooth');snd.n(1500,4,.25,.4)},
  crash(p){snd.o(75,32,1,.35);snd.n(700,.7,.9*Math.min(1,p),.4*p,'lowpass');snd.o(120,40,.8,.3);for(let i=0;i<7;i++)snd.n(rr(2000,6000),3,.3,.13,'bandpass',i*.04)},
  bonk(){snd.o(330,110,.9,.22,'triangle');snd.o(165,70,.7,.3);snd.o(700,420,.2,.5,'sine',.1)},
@@ -176,7 +186,7 @@ function beginRun(){state='run';S.gap=CFG.gapStart;tobo.pose('run',0);T0=0;S.hin
 function step(dt){if(state==='cut'){stepCut(dt);bitsStep(dt);return}if(state==='over'){overStep(dt);bitsStep(dt);return}if(state!=='run')return;
  S.t+=dt;T0+=dt;S.hint-=dt;S.v=Math.min(CFG.speedMax,CFG.speed+S.t*CFG.speedUp);
  const ev=S.evs.find(e=>S.d>e.a&&S.d<e.b);S.ev=ev;
- S.slow=Math.max(0,S.slow-dt);S.bonk=Math.max(0,S.bonk-dt);S.bumpT=Math.max(0,S.bumpT-dt);const sl=S.slow>0?S.slowK+(1-S.slowK)*(1-Math.min(1,S.slow/.25)):1;
+ S.slow=Math.max(0,S.slow-dt);S.bonk=Math.max(0,S.bonk-dt);if(S.spin>0){S.spin-=dt;S.ang+=dt*mixf(6,17,cl(S.spin/.9,0,1));S.tx+=Math.sin(S.spin*6)*2.2*dt;if(S.spin<=0){S.ang=0;S.dizzy=.7}}S.dizzy=Math.max(0,S.dizzy-dt);S.bumpT=Math.max(0,S.bumpT-dt);const sl=S.slow>0?S.slowK+(1-S.slowK)*(1-Math.min(1,S.slow/.25)):1;
  let k=sl*(ev?.k==='slide'?1.28:1);if(S.raging>0){S.raging-=dt;S.rage=Math.max(0,S.raging/CFG.rageTime);k*=CFG.rageSpeed;if(S.raging<=0){S.rage=0;S.calm=CFG.calm}}else if(S.calm>0)S.calm-=dt;
  if(S.rage>=1&&S.raging<=0)startRage();
  S.big=damp(S.big,S.raging>0?1.7:1,7,dt);
@@ -187,12 +197,11 @@ function step(dt){if(state==='cut'){stepCut(dt);bitsStep(dt);return}if(state==='
  // sterowanie
  const kx=(keys.ArrowRight||keys.d||keys.D?1:0)-(keys.ArrowLeft||keys.a||keys.A?1:0);if(kx)S.tx=S.x+kx*2.1;else if(S.kx)S.tx=S.x;S.kx=kx;
  let lim=CFG.limit;const cv0=ev&&ev.k!=='slide'?crv(ev,S.d):0;S.tx-=cv0*.5*dt;if(ev!==S.lev){if(S.lev&&S.d>=S.lev.b-1)S.boost=.9;if(ev&&ev.k!=='slide')snd.skid();S.lev=ev}if(Math.abs(cv0)>.35&&R()<dt*26)puff(S.x+cv0*-.8,.2,-S.d+.8,1.1);S.tx=cl(S.tx,-lim,lim);
- const dg=gate?gate.d-S.d:99;let aim=S.tx;if(gate&&!gate.done&&dg<13&&!(S.raging>0&&Math.abs(S.x)<1.15)){const c=(S.x>=0?1:-1)*2.82;aim=mixf(S.tx,c,ease((13-dg)/6));if(dg<7)S.tx=aim}
- const ox=S.x;S.x=damp(S.x,aim,S.bonk>.5?4:13,dt);S.vx=damp(S.vx,(S.x-ox)/dt,10,dt);
+ const aim=S.tx; const ox=S.x;S.x=damp(S.x,aim,S.bonk>.5?4:S.spin>0?6:13,dt);S.vx=damp(S.vx,(S.x-ox)/dt,10,dt);
  // mnożnik
  if(S.ct>0){S.ct-=dt;if(S.ct<=0){S.combo=S.combo>=CFG.combo3?CFG.combo2:0;if(S.combo)S.ct=CFG.comboTime}}
  spawn();
- const hw=(.62+.75*Math.abs(cv0))*S.big,hd=.85*S.big;for(const it of items){if(!it.on||it.cool)continue;if(it.fuse&&(it.fuse-=dt)<=0){hit(it);continue}if(ITEMS[it.t].k!=='L'&&Math.abs(it.x-S.x)>(it.w??ITEMS[it.t].w)+.62*S.big)continue;const I=ITEMS[it.t],dd=it.d-S.d;if(dd<hd+(it.dd??I.d??.4)&&dd>-hd-.3&&Math.abs(it.x-S.x)<hw+(it.w??I.w))hit(it)}
+ const sp=S.spin>0,hw=sp?CFG.spinR:(.62+.75*Math.abs(cv0))*S.big,hd=sp?2.3:.85*S.big;for(const it of items){if(!it.on||it.cool)continue;if(it.fuse&&(it.fuse-=dt)<=0){hit(it);continue}if(!sp&&ITEMS[it.t].k!=='L'&&Math.abs(it.x-S.x)>(it.w??ITEMS[it.t].w)+.62*S.big)continue;const I=ITEMS[it.t],dd=it.d-S.d;if(dd<hd+(it.dd??I.d??.4)&&dd>-(sp?1.6:hd)-.3&&Math.abs(it.x-S.x)<hw+(it.w??I.w))hit(it)}
  items=items.filter(i=>i.on&&i.d>S.d-S.gap-4);
  if(gate){if(!gate.done&&S.d>gate.d-1.1)passGate();if(gate.done){gate.t+=dt;if(gate.t>.28)gate.sink+=dt*(5+gate.sink*9);if(gate.sink>9)hideGate()}}
  for(const e of[S.ev])if(e?.k==='slide'&&R()<dt*16)puff(S.x+rr(-.8,.8),.2,-S.d+1,1);
@@ -202,7 +211,7 @@ function step(dt){if(state==='cut'){stepCut(dt);bitsStep(dt);return}if(state==='
  if(S.gap<=.15)die();
  bitsStep(dt)}
 function bitsStep(dt){const back=-S.d+S.gap+5;for(const b of bits){b.t+=dt;if(b.fall){if(b.t<.16)continue;b.a=(b.a||.05)+(b.va=(b.va||1)+9*dt)*dt;if(b.a>1.45){b.a=1.45;b.va*=-.25}continue}
-  b.vy-=(b.light?7:21)*dt;if(b.light){b.vx*=1-1.6*dt;b.vy=Math.max(b.vy,-1.9);b.vz+=(0-b.vz)*.9*dt}b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.rx+=b.w*dt;b.rz+=b.w2*dt;const g=b.piv?.35:.08;if(b.y<g){if(b.brk){b.dead=1;const q=ITEMS[b.k].s[0];burst(b.x,.2,b.z,[[q[0],3]],4);snd.smash(b.k,S.combo);continue}b.y=g;if(b.vy<-3&&!b.light){b.vy*=-.38;b.w*=.6;b.w2*=.6}else{b.vy=0;b.w=b.w2=0}b.vx*=.6;b.vz*=.62}if(Math.abs(b.x)>5.3){b.x=5.3*Math.sign(b.x);b.vx*=-.5}}
+  b.vy-=(b.light?7:21)*dt;if(b.light){b.vx*=1-1.6*dt;b.vy=Math.max(b.vy,-1.9);b.vz+=(0-b.vz)*.9*dt}b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.rx+=b.w*dt;b.rz+=b.w2*dt;const g=b.piv?.35:.08;if(b.y<g){if(b.brk){b.dead=1;const q=ITEMS[b.k].s[0];burst(b.x,.2,b.z,[[q[0],3]],4);snd.smash(b.k,S.combo);continue}b.y=g;if(b.vy<-3&&!b.light){b.vy*=-.38;b.w*=.6;b.w2*=.6}else{b.vy=0;b.w=b.w2=0}b.vx*=.6;b.vz*=.62}if(b.flat)b.y=.02;if(Math.abs(b.x)>5.3){b.x=5.3*Math.sign(b.x);b.vx*=-.5}}
  bits=bits.filter(b=>b.z<back-(b.big?4:-2)&&b.t<9&&!b.dead);flashes=flashes.filter(f=>(f.t+=dt)<.13);for(const p of dust){p.t+=dt;p.y+=p.vy*dt;p.x+=p.vx*dt}dust=dust.filter(p=>p.t<p.l)}
 function die(){state='over';S.over=0;tobo.mood('panic');snd.crash(1.5);hitFx(1.4);if(rum)rum.gain.value=.5}
 function overStep(dt){const a=S.over;S.over+=dt;if(gate?.done)hideGate();S.phase+=dt*12*Math.max(0,1-S.over/1.1);S.gap=damp(S.gap,-4.4,4,dt);bend.value.multiplyScalar(Math.exp(-4*dt));if(a<.9&&S.over>=.9){snd.o(160,520,.5,.16,'sine');if(rum)rum.gain.value=0;for(let i=0;i<8;i++)puff(S.x*.3+rr(-1,1),rr(2.4,3.4),-S.d+rr(-.5,1),1.5)}
@@ -230,8 +239,8 @@ function view(dt){const z=-S.d;for(const k in pools)pools[k].c=0;
  // słoń
  if(state==='cut')drawCut();else{const e=tobo.root,panic=S.gap<2.6&&S.raging<=0;
   if(state==='over'&&S.over>.9){const q=S.over-.9,j=q<.3?ease(q/.3)*1.15:1.15-.15*ease((q-.3)/.15);tobo.mood('guilty');tobo.pose('run',0,0);e.scale.setScalar(.62);const H=heapH();e.position.set(0,H*.9-2.1+1.15*j,z+.6);e.rotation.set(0,0,0);tobo.head.rotation.set(-.12,Math.sin(q*1.6)*.28,.12);e.visible=true}
-  else{e.visible=!(state==='over'&&S.over>.28);const sl=S.ev?.k==='slide',turn=S.curve||0;tobo.mood(S.bonk>0?'bonk':S.raging>0?'rage':panic||T0<.7?'panic':'run');if(sl)tobo.pose('slide',S.t);else tobo.pose('run',S.phase,S.slow>.3&&S.slowK<.2?.25:1);
-   {const q=S.punch*.17;e.scale.set(.57*S.big*(1+q),.57*S.big*(1-q*.8),.57*S.big*(1+q*.5))}S.yaw=damp(S.yaw||0,cl(-S.vx*.055,-.5,.5)+turn*-1.05,10,dt);e.position.set(S.x,sl?.1:0,z+(S.bumpT>0?Math.sin(S.bumpT/.35*3.14)*.7:0));e.rotation.set(S.dip?-.12*S.dip:0,Math.PI+S.yaw,cl(S.vx*.02,-.2,.2)+turn*.22+(S.bonk>0?Math.sin(S.bonk*22)*.12:0));
+  else{e.visible=!(state==='over'&&S.over>.28);const sl=S.ev?.k==='slide',turn=S.curve||0;tobo.mood(S.bonk>0||S.spin>0||S.dizzy>0?'bonk':S.raging>0?'rage':panic||T0<.7?'panic':'run');if(sl)tobo.pose('slide',S.t);else tobo.pose('run',S.phase,S.slow>.3&&S.slowK<.2?.25:1);
+   {const q=S.punch*.17;e.scale.set(.57*S.big*(1+q),.57*S.big*(1-q*.8),.57*S.big*(1+q*.5))}S.yaw=damp(S.yaw||0,cl(-S.vx*.055,-.5,.5)+turn*-1.05,10,dt);e.position.set(S.x,sl?.1:0,z+(S.bumpT>0?Math.sin(S.bumpT/.35*3.14)*.7:0));if(S.spin>0){tobo.pose('fall',S.t*.6);e.position.y=.12}e.rotation.set((S.dip?-.12*S.dip:0)+(S.spin>0?Math.sin(S.ang*.8)*.2:0),Math.PI+S.yaw+S.ang,(S.spin>0?Math.cos(S.ang*.8)*.2:0)+(S.dizzy>0?Math.sin(S.dizzy*14)*.16:0)+cl(S.vx*.02,-.2,.2)+turn*.22+(S.bonk>0?Math.sin(S.bonk*22)*.12:0));
    const back=panic||(S.t%9>7.6&&S.raging<=0)||T0<.5;S.look=damp(S.look||0,S.bonk>0?0:back?(S.x>0?-1.75:1.75):0,8,dt);tobo.head.rotation.set(S.raging>0?.25:-.02,S.look,S.bonk>0?Math.sin(S.bonk*16)*.3:0)}}
  if(gate){for(const k in facades){const F=facades[k];F.f.position.y=-gate.sink;if(gate.done)F.f.rotation.x=-Math.min(.5,gate.sink*.1);if(k==='sklep')for(const h of F.lv)h.rotation.y=damp(h.rotation.y,h.userData.q*(gate.d-S.d<11?1.75:.35),9,dt)}}
  for(const k in pools){const p=pools[k];p.m.count=p.c;p.m.visible=p.c>0;if(p.c)p.m.instanceMatrix.needsUpdate=true}
