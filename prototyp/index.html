@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>To nie ja! Prototyp</title>
+<meta name="claude:search" content="Prototyp gry zręcznościowej „To nie ja!”. Słoń Tobo biegnie korytarzem przez sklep z porcelaną i bank, rozbija wszystko po drodze i ucieka przed lawiną z tego, co zniszczył. Gracz steruje kciukiem, myszą lub strzałkami. Ciepła grafika 3D w stylu filmowej bajki. Runner, endless runner, demolka.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preload" href="font/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Lilita;src:url(font/lilita-one-latin-400-normal.woff2);unicode-range:U+0-FF}
+@font-face{font-family:Lilita;src:url(font/lilita-one-latin-ext-400-normal.woff2);unicode-range:U+100-2FF}
+@font-face{font-family:Baloo;src:url(font/baloo-2-latin-700-normal.woff2);unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:Baloo;src:url(font/baloo-2-latin-ext-700-normal.woff2);unicode-range:U+100-2FF}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#ffd9a0;color-scheme:light;font-family:Lilita,"Arial Rounded MT Bold",system-ui,sans-serif;color:#fffaf0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#7a2c1040);}
+#danger{position:fixed;inset:0;pointer-events:none;opacity:0;background:linear-gradient(0deg,#d8321fb0,transparent 32%)}
+#hud{position:fixed;left:0;right:0;top:max(14px,env(safe-area-inset-top));text-align:center;pointer-events:none;transition:opacity .25s}
+#sum{font-size:clamp(46px,13vw,68px);line-height:1;text-shadow:0 4px 14px #5a231480;font-variant-numeric:tabular-nums;display:inline-block}
+#mul{position:absolute;right:calc(50% + min(28vw,135px) + 16px);top:calc(100% - 28px);font-size:32px;line-height:1;color:#ffe27a;text-shadow:0 3px 10px #5a231499;transform:rotate(-8deg);opacity:0;transition:opacity .2s}
+#bar{position:relative;width:min(56vw,270px);height:22px;margin:8px auto 0;border-radius:11px;background:#fffaf0;box-shadow:0 4px 14px #5a231466;transform:translateX(-10px)}
+#bar i{position:absolute;left:3px;top:3px;bottom:3px;width:0;min-width:16px;max-width:calc(100% - 6px);border-radius:8px;background:linear-gradient(90deg,#ffb14a,#f4574b)}
+#bar canvas{position:absolute;right:-32px;top:-16px;width:66px;height:54px}
+#bar.full canvas{animation:shake .12s infinite alternate}@keyframes shake{from{transform:rotate(-8deg) scale(1.2)}to{transform:rotate(8deg) scale(1.3)}}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #3568c9;outline-offset:3px}
+#pause{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;background:#fffaf0d9;box-shadow:0 3px 10px #5a231440}
+#pause:before{content:"";position:absolute;left:15px;top:14px;width:16px;height:18px;border:solid #a4513c;border-width:0 5px}
+.pop{position:fixed;left:0;top:0;font-size:30px;color:#fff3b8;text-shadow:0 3px 10px #5a2314;pointer-events:none;will-change:transform}
+#hint{position:fixed;left:50%;bottom:13%;width:190px;margin-left:-95px;height:60px;pointer-events:none;opacity:0;transition:opacity .3s}
+#hint:before{content:"";position:absolute;inset:25px 10px;border-radius:5px;background:#fffaf0a0}
+#hint i{position:absolute;left:67px;top:2px;width:56px;height:56px;border-radius:50%;background:#fffaf0;border:6px solid #ec6248;animation:sw 1.3s ease-in-out infinite alternate}@keyframes sw{from{transform:translateX(-64px)}to{transform:translateX(64px)}}
+.panel{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px 20px max(26px,env(safe-area-inset-bottom));text-align:center}
+.panel.on{display:flex}
+#end{pointer-events:none}#end>*{pointer-events:auto}
+#say{position:absolute;top:max(5%,20px);left:50%;transform:translateX(-50%) rotate(-3deg);background:#fffaf0;color:#a4362a;font-size:clamp(38px,11vw,56px);line-height:1;padding:16px 28px 18px;border-radius:28px;box-shadow:0 8px 24px #5a231455;white-space:nowrap;animation:pop .35s cubic-bezier(.3,1.7,.5,1)}
+#say:after{content:"";position:absolute;left:50%;bottom:-20px;border:12px solid transparent;border-top-color:#fffaf0}
+@keyframes pop{from{transform:translateX(-50%) scale(0)}}
+#card,#box,#load small{font-family:Baloo,system-ui,sans-serif}#card{width:min(100%,380px);background:#fffaf0;color:#4a2b2b;border-radius:26px;padding:16px 20px 18px;box-shadow:0 10px 34px #5a231466;font-size:18px;line-height:1.25}
+#card big{font-family:Lilita;display:block;font-size:54px;line-height:1.05;color:#ec5a40}
+#card ul{list-style:none;margin:8px 0 10px;padding:0;text-align:left}#card li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:2px dotted #e6cfae}
+.go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:62px;margin-top:12px;border-radius:20px;background:#2f8a72;color:#fff;font-size:27px;box-shadow:0 6px 0 #1f6552}.go:active{transform:translateY(4px);box-shadow:0 2px 0 #1f6552}
+#menu{justify-content:center;background:#5a2314a6}#menu #box{width:min(100%,360px);background:#fffaf0;color:#4a2b2b;border-radius:26px;padding:20px;font-size:20px}
+.seg{display:flex;gap:6px;margin:6px 0 16px}.seg button{flex:1;min-height:48px;border-radius:14px;background:#f1dfc2;color:#4a2b2b;font-size:18px}.seg button[aria-pressed=true]{background:#3568c9;color:#fff}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#ffd9a0;color:#a4362a;font-size:clamp(52px,16vw,96px);transition:opacity .25s;text-align:center;line-height:1}
+#load small{display:block;font-size:18px;color:#7a4428;margin-top:14px;padding:0 24px;line-height:1.35}
+@media(min-aspect-ratio:1/1){#end{align-items:flex-end;padding-right:max(4vw,20px)}#end #card{max-width:330px}}
+@media(max-height:620px){#say{font-size:34px;top:10px}#card ul{display:none}}
+</style></head><body>
+<canvas id="c"></canvas><div id="vig"></div><div id="danger"></div>
+<div id="hud"><span id="sum">0 zł</span><span id="mul">x2</span><div id="bar"><i></i><canvas width="198" height="162"></canvas></div></div>
+<button id="pause" aria-label="Pauza"></button><div id="hint"><i></i></div>
+<div id="end" class="panel"><div id="say">To nie ja!</div><div id="card"><span>Straty</span><big id="tot"></big><span id="best"></span><ul id="list"></ul><button class="go" id="again">Jeszcze raz</button></div></div>
+<div id="menu" class="panel"><div id="box">Efekty<div class="seg" id="fx"><button>Mało</button><button>Średnio</button><button>Dużo</button></div>Dźwięk<div class="seg" id="snd"><button>Tak</button><button>Nie</button></div><button class="go" id="resume">Gram dalej</button></div></div>
+<div id="load"><div>To nie ja!<small id="msg"></small></div></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="module" src="game.js"></script>
+</body></html>
