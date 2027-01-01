@@ -45,7 +45,8 @@ class Build{constructor(){this.P=[];this.N=[];this.U=[];this.G=[];this.I=[]}
   for(let i=0;i<a.position.count;i++){v.fromBufferAttribute(a.position,i).applyMatrix4(m);this.P.push(v.x,v.y,v.z);v.fromBufferAttribute(a.normal,i).applyMatrix3(nm).normalize();this.N.push(v.x,v.y,v.z);
    if(pi>=0){const k=pi===5?.5:1;this.U.push((pi%2+.004+.992*k*Math.min(1,a.uv.getX(i)))/2,1-((pi>>1)+.01+.98*(1-a.uv.getY(i)))/4)}else this.U.push(...uvOf[c]);this.G.push(gloss)}
   const n=g.index?g.index.count:a.position.count;for(let i=0;i<n;i++)this.I.push(b+(g.index?g.index.getX(i):i));return this}
- box(w,h,d,c,p,r,gl=0,rad=.05){return this.add(new RoundedBoxGeometry(w,h,d,1,Math.min(rad,w/2.1,h/2.1,d/2.1)),c,p,r,1,gl)}
+ // cienkie i prawie kanciaste deski nie potrzebują zaokrągleń (9 razy mniej trójkątów)
+ box(w,h,d,c,p,r,gl=0,rad=.05){if(rad<=.02||Math.min(w,h,d)<=.13)return this.add(new T.BoxGeometry(w,h,d),c,p,r,1,gl);return this.add(new RoundedBoxGeometry(w,h,d,1,Math.min(rad,w/2.1,h/2.1,d/2.1)),c,p,r,1,gl)}
  cyl(a,b,h,c,p,r,gl=0,n=14){return this.add(new T.CylinderGeometry(a,b,h,n),c,p,r,1,gl)}
  sph(c,p,s,gl=0,r,n=14){return this.add(new T.SphereGeometry(1,n,Math.ceil(n*.7)),c,p,r,s,gl)}
  get geo(){const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(this.P,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.N,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.U,2));g.setAttribute('gl',new T.Float32BufferAttribute(this.G,1));g.setIndex(this.I);return g}}

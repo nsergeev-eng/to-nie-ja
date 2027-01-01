@@ -3,7 +3,7 @@
 <meta name="claude:search" content="Prototyp gry zręcznościowej „To nie ja!”. Słoń Tobo biegnie korytarzem przez sklep z porcelaną i bank, rozbija wszystko po drodze i ucieka przed lawiną z tego, co zniszczył. Gracz steruje kciukiem, myszą lub strzałkami. Ciepła grafika 3D w stylu filmowej bajki. Runner, endless runner, demolka.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preload" href="font/ranchers-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="ui/zolta.webp" as="image"><link rel="preload" href="ui/tag.webp" as="image">
+<link rel="preload" href="ui/zolta.webp" as="image"><link rel="preload" href="ui/tagc.webp" as="image">
 <style>
 /* Interfejs jest z rzeczy ze świata gry: metka z ceną, naklejki z metkownicy, kartka „Zaraz wracam” i paragon. */
 @font-face{font-family:Szyld;src:url(font/ranchers-latin-400-normal.woff2);unicode-range:U+0-FF,U+2000-206F}
@@ -19,7 +19,9 @@ button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:poin
 button:focus-visible{outline:4px solid var(--kobalt);outline-offset:3px;border-radius:30px}
 /* metka z ceną na sznurku */
 #hud{position:fixed;left:50%;top:0;width:0;height:0;pointer-events:none;transition:opacity .25s}
-#tag{position:absolute;left:-95px;top:calc(var(--gora) + 2px);width:190px;height:82px;background:url(ui/tag.webp) center/100% 100%;transform-origin:50% -60px;will-change:transform;filter:drop-shadow(0 5px 5px #5a231455)}
+#tag{position:absolute;left:-95px;top:calc(var(--gora) + 2px);width:190px;height:82px;transform-origin:50% -60px;will-change:transform}
+/* cień jest w obrazku, bo liczenie go w każdej klatce spowalnia telefon */
+#tag:after{content:"";position:absolute;inset:-12px;z-index:-1;background:url(ui/tagc.webp) center/100% 100%}
 #tag:before{content:"";position:absolute;left:50%;bottom:calc(100% - 15px);width:3px;height:120px;margin-left:-1.5px;border-radius:2px;background:repeating-linear-gradient(160deg,#c33a28 0 4px,#fff1dc 4px 7px)}
 #sum{position:absolute;left:8px;right:8px;top:21px;text-align:center;font-size:45px;line-height:54px;white-space:nowrap}#sum.d{font-size:38px}
 #mul{position:absolute;right:-27px;bottom:-19px;width:58px;height:58px;font-size:27px;line-height:58px;text-align:center;color:#fff8e4;background:var(--czerw);transform:rotate(11deg) scale(0);transition:transform .22s cubic-bezier(.3,2,.5,1);clip-path:polygon(50% 0,59% 12%,71% 4%,75% 18%,89% 15%,87% 29%,100% 33%,92% 45%,100% 57%,87% 63%,91% 77%,77% 78%,75% 92%,62% 87%,53% 100%,43% 89%,30% 96%,26% 82%,11% 83%,14% 69%,1% 64%,9% 52%,0 41%,13% 35%,8% 21%,23% 20%,25% 6%,38% 12%)}#mul.on{transform:rotate(11deg)}
@@ -75,11 +77,11 @@ button:focus-visible{outline:4px solid var(--kobalt);outline-offset:3px;border-r
 <script>
 // Numer wersji jest tylko w dwóch miejscach: tutaj (WER i ?v=) i w wersja.json. Zmienia go skrypt wydania.
 // Gra pyta serwer o najnowszą wersję z pominięciem pamięci telefonu i w razie potrzeby sama się przeładowuje.
-const WER=12;window.tnjWersja=WER;document.getElementById('wer').textContent='wersja '+WER;
+const WER=13;window.tnjWersja=WER;document.getElementById('wer').textContent='wersja '+WER;
 let tnjNowa=0;window.tnjSprawdz=async()=>{try{const r=await fetch('wersja.json?t='+Date.now(),{cache:'no-store'});if(r.ok)tnjNowa=+(await r.json()).wersja||0;tnjOdswiez()}catch{}};
 window.tnjOdswiez=()=>{if(tnjNowa<=WER||window.tnj&&tnj.state!=='menu')return;const u=new URL(location.href);if(u.searchParams.get('v')===String(tnjNowa))return;u.searchParams.set('v',tnjNowa);location.replace(u)};
 tnjSprawdz();document.addEventListener('visibilitychange',()=>document.hidden||tnjSprawdz());addEventListener('pageshow',e=>e.persisted&&tnjSprawdz());
 </script>
-<script type="importmap">{"imports":{"three":"./lib/three.module.js","./game.js":"./game.js?v=12","./models.js":"./models.js?v=12"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","./game.js":"./game.js?v=13","./models.js":"./models.js?v=13"}}</script>
 <script type="module">import './game.js'</script>
 </body></html>
