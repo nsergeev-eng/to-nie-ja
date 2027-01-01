@@ -272,10 +272,10 @@ function zadShow(id){const e=$(id);e.textContent='';for(const t of zad.l){const[
 // ================= SCENKA STARTOWA =================
 const FALL=1.72,LOT=.5,CUT=FALL+.06+LOT,PUT=1.2;let cut=null;
 // konstrukcja na całą szerokość korytarza: kilka wież połączonych deskami
-// karteczki w biegu: obrazek i liczba. Strona zmienia się tylko wtedy, gdy zmieni się liczba.
+// karteczki w biegu: obrazek i ile jeszcze zostało, a po wykonaniu zielony znaczek. Strona zmienia się tylko wtedy, gdy zmieni się liczba.
 let zbl=null,zbt=[];function zadBieg(){const e=$('zadb'),on=state==='run';if(e.classList.contains('on')!==on)e.classList.toggle('on',on);if(!on)return;
- if(zbl!==S){zbl=S;e.textContent='';zbt=zad.l.filter(t=>!t.ok).map(t=>{const d=document.createElement('div'),g=new Image(29,29),b=document.createElement('b');g.src=`ui/i-${ZAD[t.k][0]}.webp`;g.alt='';d.append(g,b);d.onanimationend=()=>{if(t.ok)d.style.visibility='hidden';else d.classList.remove('hop')};e.append(d);return{t,d,b,n:-1}})}
- for(const q of zbt){const c=cel(q.t),n=q.t.ok?c:Math.min(c,ZAD[q.t.k][3]());if(n===q.n&&!q.t.ok||q.k)continue;q.b.textContent=q.t.ok?'✓':`${n}/${c}`;if(q.t.ok){q.k=1;q.d.className='ok'}else if(q.n>=0&&c<100)q.d.classList.add('hop');q.n=n}}
+ if(zbl!==S){zbl=S;e.textContent='';zbt=zad.l.filter(t=>!t.ok).map(t=>{const d=document.createElement('div'),g=new Image(29,29),b=document.createElement('b');g.src=`ui/i-${ZAD[t.k][0]}.webp`;g.alt='';d.append(g,b);d.onanimationend=()=>d.classList.remove('hop');e.append(d);return{t,d,b,n:-1}})}
+ for(const q of zbt){const c=cel(q.t),n=q.t.ok?c:Math.min(c,ZAD[q.t.k][3]());if(n===q.n&&!q.t.ok||q.k)continue;q.b.textContent=q.t.ok?'✓':c-n+(ZAD[q.t.k][4]||'');if(q.t.ok){q.k=1;q.d.className='ok'}else if(q.n>=0&&!ZAD[q.t.k][4])q.d.classList.add('hop');q.n=n}}
 function startCut(){reset();state='menu';spawn();items=items.filter(i=>i.d>15);zadShow('zadm');window.tnjOdswiez?.();$('menu').classList.add('on');$('monety').firstChild.textContent=num(coins);$('monety').className=coins?'on':'';$('pause').style.display='none';S.d=0;const HH={chair:1.02,vase2:1.18,pot:.9,plates:.82,carton:.75,vase:1.44,cup:.6,cup2:.6,pot2:.9,vaseO:1.7,desk:1.2,kredens:1.62},tow=[];let n=0;
  const col=(x,z,P,main)=>{let y=0;for(const k of P){const w=k==='desk'||k==='kredens',s=w||k==='chair'||k==='carton'?1:.85,o={k,y,x:x+(w?0:Math.sin(n*1.9)*.14),z,s,r:k==='chair'?.3:w?0:rr(0,6),i:n++};y+=HH[k]*s*.95;tow.push(o)}for(const o of tow)if(o.H==null){o.H=y;o.main=main}return y};
  const H=col(-.95,1.3,['chair','vase2','pot','carton','vase','cup2'],1);

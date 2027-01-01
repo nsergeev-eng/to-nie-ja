@@ -57,10 +57,10 @@ button:focus-visible{outline:4px solid var(--kobalt);outline-offset:3px;border-r
 #zade div,#zads div{flex-direction:row;justify-content:center;gap:5px;padding:2px 4px}#zade span,#zads span{display:none}#zade img,#zads img{width:36px;height:36px}#snd button{padding:0 6px}
 #zads{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom))}@media(max-height:640px){#zads{display:none}}@media(max-height:560px){.zad{display:none}}
 #zrob{position:fixed;left:50%;top:calc(var(--gora) + 100px);display:flex;align-items:center;gap:4px;padding:2px 14px 2px 6px;background:#dff0c8;color:#2c7a3a;font-size:33px;box-shadow:0 4px 7px #5a231450;pointer-events:none;opacity:0;transform:translateX(-50%) scale(0)}#zrob img{width:48px;height:48px}#zrob i{width:30px;height:30px;background:url(ui/moneta.webp) center/100% 100%}#zrob b{font-weight:400;order:-1}#zrob img{order:-2}#zrob.on{animation:zrob 2s}@keyframes zrob{0%{opacity:1;transform:translateX(-50%) scale(0)}10%{transform:translateX(-50%) scale(1.15) rotate(-3deg)}16%,88%{opacity:1;transform:translateX(-50%) rotate(-2deg)}100%{opacity:0;transform:translate(-50%,-30px)}}
-/* zadania w biegu: małe karteczki pod pauzą, tylko obrazek i liczba. Zrobiona odkleja się i znika */
+/* zadania w biegu: małe karteczki pod pauzą, obrazek i ile jeszcze zostało. Zrobiona robi się zielona i zostaje do końca rundy */
 #zadb{position:fixed;right:8px;top:calc(var(--gora) + 64px);display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:none;opacity:0;transition:opacity .25s}#zadb.on{opacity:1}
-#zadb div{display:flex;align-items:center;gap:3px;height:33px;padding:0 7px 0 3px;background:#fffaf0;box-shadow:0 2px 4px #5a231440;rotate:-1.4deg}#zadb div:nth-child(2){rotate:1.2deg}#zadb img{width:29px;height:29px}#zadb b{font-weight:400;font-size:20px;line-height:1;color:var(--czerw);white-space:nowrap}
-#zadb .hop{animation:zhop .32s}@keyframes zhop{45%{transform:scale(1.22) rotate(-4deg)}}#zadb .ok{background:#dff0c8;animation:zok 1.9s forwards}#zadb .ok b{color:#2c7a3a;font-family:system-ui,sans-serif}@keyframes zok{12%{transform:scale(1.25)}22%,72%{transform:none;opacity:1}100%{transform:translate(40px,26px) rotate(24deg);opacity:0}}
+#zadb div{display:flex;align-items:center;gap:3px;height:33px;padding:0 7px 0 3px;background:#fffaf0;box-shadow:0 2px 4px #5a231440;rotate:-1.4deg}#zadb div:nth-child(2){rotate:1.2deg}#zadb img{width:29px;height:29px}#zadb b{font-weight:400;min-width:17px;text-align:center;font-size:23px;line-height:1;color:var(--czerw);white-space:nowrap}
+#zadb .hop{animation:zhop .32s}@keyframes zhop{45%{transform:scale(1.22) rotate(-4deg)}}#zadb .ok{background:#3f9a4d;animation:zok .6s}#zadb .ok b{color:#fff;font:900 21px/1 system-ui,sans-serif;padding:0 2px}@keyframes zok{35%{transform:scale(1.4) rotate(-6deg)}}
 #mul.kon{animation:kon .36s infinite alternate}@keyframes kon{to{opacity:.35}}
 /* koniec rundy: dymek i paragon */
 #say{position:absolute;top:max(4%,env(safe-area-inset-top));left:50%;width:min(70vw,290px);height:min(28vw,112px);margin-left:max(-35vw,-145px);display:flex;align-items:center;justify-content:center;padding-bottom:16px;color:var(--czerw);font-size:min(13vw,54px);line-height:1;white-space:nowrap;animation:pop .35s cubic-bezier(.3,1.7,.5,1);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 112'%3E%3Cpath d='M30 12C80 1 205 3 256 10c24 4 30 24 28 44-2 22-12 33-38 36-22 3-52 3-76 4-7 9-20 15-34 17 7-6 10-11 10-17-38 0-80 0-112-5C12 85 5 70 6 49 7 27 12 16 30 12z' fill='%23fffaf0'/%3E%3C/svg%3E") center/100% 100%;rotate:-3deg}@keyframes pop{from{transform:scale(0)}}
@@ -90,11 +90,11 @@ button:focus-visible{outline:4px solid var(--kobalt);outline-offset:3px;border-r
 <script>
 // Numer wersji jest tylko w dwóch miejscach: tutaj (WER i ?v=) i w wersja.json. Zmienia go skrypt wydania.
 // Gra pyta serwer o najnowszą wersję z pominięciem pamięci telefonu i w razie potrzeby sama się przeładowuje.
-const WER=20;window.tnjWersja=WER;document.getElementById('wer').textContent='wersja '+WER;
+const WER=21;window.tnjWersja=WER;document.getElementById('wer').textContent='wersja '+WER;
 let tnjNowa=0;window.tnjSprawdz=async()=>{try{const r=await fetch('wersja.json?t='+Date.now(),{cache:'no-store'});if(r.ok)tnjNowa=+(await r.json()).wersja||0;tnjOdswiez()}catch{}};
 window.tnjOdswiez=()=>{if(tnjNowa<=WER||window.tnj&&tnj.state!=='menu')return;const u=new URL(location.href);if(u.searchParams.get('v')===String(tnjNowa))return;u.searchParams.set('v',tnjNowa);location.replace(u)};
 tnjSprawdz();document.addEventListener('visibilitychange',()=>document.hidden||tnjSprawdz());addEventListener('pageshow',e=>e.persisted&&tnjSprawdz());
 </script>
-<script type="importmap">{"imports":{"three":"./lib/three.module.js","./game.js":"./game.js?v=20","./models.js":"./models.js?v=20"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","./game.js":"./game.js?v=21","./models.js":"./models.js?v=21"}}</script>
 <script type="module">import './game.js'</script>
 </body></html>
