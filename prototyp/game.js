@@ -15,8 +15,9 @@ const CFG={
  rideTime:10,rideSpeed:1.3,rideW:1.55,ballMax:3,ball:.42, // kula do kręgli: czas jazdy, prędkość, szerokość, ile można mieć, szansa na kulę w jednym miejscu
  spinTime:1.7,spinR:2.9,butter:.6, // masło: czas wirowania, zasięg, szansa na masło w jednym miejscu
  zlNaMonete:100,                           // 1000 zł strat = 10 monet
-drzwi:[.2,.45,.35],                       // szansa na 2, 3 i 4 wejścia naraz
- premiaKlapka:300,premiaLos:200,           // premie w złotych (bez mnożnika)
+drzwi:.25,                                 // szansa na 2 wejścia zamiast 3
+ losKula:.2,bankMonety:2,                  // pytajnik: szansa na kulę; bank: ile razy więcej monet za straty
+ premiaLos:200,                            // premia w złotych (bez mnożnika)
  zjezd:[185,140],                          // zjeżdżalnia: długość całego miejsca i samego zjazdu w metrach
  lot:150,                                  // lot na uszach: długość w metrach
  section:230,                              // długość miejsca w metrach
@@ -35,8 +36,8 @@ const ITEMS={
  duck:{n:'Gumowa kaczka',k:'L',v:1,w:.55,top:1,s:[]},roll:{n:'Rolka papieru',k:'L',v:1,w:.5,top:1,s:[]},gora:{n:'Góra kaczek',k:'L',v:100,w:6,d:1,s:[['duck',34],['roll',30]],hot:1},
  mon:{n:'Moneta z lotu',k:'L',v:3,w:.7,d:.6,s:[['coin',2]]},antena:{n:'Antena',k:'L',v:10,w:.8,d:.5,s:[['metal',7],['plank',3]],hot:1},
  // muzeum; eks: eksponat, który włącza alarm
- golab:{n:'Popiersie gołębia',k:'L',v:35,w:.6,s:[['plaster',6],['shard',2]],eks:1},korona:{n:'Korona',k:'L',v:60,w:.65,s:[['coin',16]],hot:1,eks:1},tron:{n:'Krzesło z muzeum',k:'L',v:0,w:1,d:.9,s:[['plank',10],['coin',20],['plaster',8]],hot:1,eks:1},
- dino:{n:'Szkielet dinozaura',k:'B',v:190,w:1,d:.8,s:[['kosc',22],['plank',4]],hot:1,eks:1},obraz:{n:'Obraz',k:'B',v:120,w:.6,d:1,top:1,s:[['plank',8],['bill',3]],eks:1},obraz2:{n:'Portret kaczki',k:'B',v:120,w:.6,d:1,top:1,s:[['plank',8]],eks:1},rama:{n:'„Cisza” (pusta rama)',k:'B',v:150,w:.6,d:1,top:1,s:[['plank',8]],eks:1},sarkofag:{n:'Sarkofag',k:'H',w:1.3,d:.7},
+ golab:{n:'Popiersie gołębia',k:'L',v:15,w:.6,s:[['plaster',6],['shard',2]],eks:1},korona:{n:'Korona',k:'L',v:35,w:.65,s:[['coin',16]],hot:1,eks:1},tron:{n:'Krzesło z muzeum',k:'L',v:0,w:1,d:.9,s:[['plank',10],['coin',20],['plaster',8]],hot:1,eks:1},
+ dino:{n:'Szkielet dinozaura',k:'B',v:120,w:1,d:.8,s:[['kosc',22],['plank',4]],hot:1,eks:1},obraz:{n:'Obraz',k:'B',v:65,w:.6,d:1,top:1,s:[['plank',8],['bill',3]],eks:1},obraz2:{n:'Portret kaczki',k:'B',v:65,w:.6,d:1,top:1,s:[['plank',8]],eks:1},rama:{n:'„Cisza” (pusta rama)',k:'B',v:85,w:.6,d:1,top:1,s:[['plank',8]],eks:1},sarkofag:{n:'Sarkofag',k:'H',w:1.3,d:.7},
  sign:{n:'Zakaz słoni',k:'L',v:12,w:.6,top:1,s:[]},
  shelf:{n:'Regał porcelany',k:'B',v:30,w:.6,d:1.1,top:1,s:[['shard',12],['shardB',8],['plank',5]]},shelf2:{n:'Regał porcelany',k:'B',v:30,w:.6,d:1.1,top:1,s:[['shard',12],['shardB',8],['plank',5]]},
  kredens:{n:'Kredens',k:'B',v:50,w:1.15,d:.55,s:[['plank',10],['metal',8],['shard',8],['shardO',5]]},
@@ -46,7 +47,7 @@ const ITEMS={
 const PLACES={
  sklep:{light:['cup','cup2','cup','plates','pot','pot2','vase','vase2','tower','carton','chair'],hot:['vaseO'],big:['kredens'],wall:['shelf','shelf2'],hard:['lada','filar'],pw:.4,ph:.2,pb:.16,floor:['#f8e2bc','#ecc894'],fog:'#ffd9a0',walls:'sklep'},
  bank:{light:['plant','chair','rope','carton','plant','cash'],hot:['pig','pig','cash'],big:['desk','atm'],wall:['atm','desk'],hard:['safe','filar'],pw:.22,ph:.3,pb:.2,floor:['#fbf6e6','#bfe0cd'],fog:'#ffe7ae',walls:'bank'},
- muzeum:{light:['rope','rope','chair','golab','golab','carton','plant'],hot:['korona','korona','golab'],big:['dino'],wall:['obraz','obraz2','obraz','rama'],hard:['sarkofag','filar'],pw:.3,ph:.42,pb:.35,brzeg:1,floor:['#efe6f2','#d9cbe6'],fog:'#eadcf6',walls:'muzeum'},
+ muzeum:{light:['rope','rope','chair','golab','golab','carton','plant'],hot:['korona','korona','golab'],big:['dino'],wall:['obraz','obraz2','obraz','rama'],hard:['sarkofag','filar'],pw:.3,ph:.75,pb:.35,brzeg:1,floor:['#efe6f2','#d9cbe6'],fog:'#eadcf6',walls:'muzeum'},
  zjezd:{light:['duck','roll'],hot:['duck'],big:[],wall:[],hard:[],pw:0,ph:0,pb:0,floor:['#8fd0f7','#6fbdf0'],fog:'#b4e2ff',walls:'zjezd'},
  lot:{light:['mon'],hot:['antena'],big:[],wall:[],hard:[],pw:0,ph:0,pb:0,floor:['#eebf95','#e8b488'],fog:'#ffd2b0',walls:''}};
 
@@ -85,13 +86,12 @@ const tobo=new Elephant;{const l=tobo.lotnia=new T.Mesh(props.lotnia,MAT);l.cast
 let S,state='load',items=[],bits=[],dust=[],heap=[],gate=null,facades={},fx=1,sndOn=true,best=0,coins=0,tiltX=0,keys={},last=0,acc=0,shake=0,T0=0,pops=[];
 try{best=+localStorage.getItem('tnj-rekord')||0;coins=+localStorage.getItem('tnj-monety')||0;const f=localStorage.getItem('tnj-efekty');if(f!==null)fx=cl(+f,0,2);sndOn=localStorage.getItem('tnj-dzwiek')!=='0'}catch{}
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-function reset(){S={d:0,x:0,tx:0,vx:0,t:0,v:CFG.speed,gap:CFG.gapStart,spin:0,ang:0,dizzy:0,pull:0,safe:0,boost:0,punch:0,slow:0,slowK:1,combo:0,ct:0,sum:0,shown:0,balls:0,ride:0,hop:0,roll:0,tip:0,place:'sklep',next:0,end:0,lane:2,row:0,curve:0,ev:null,evs:[],phase:0,muz:0,alarm:0,still:0,sx:0,rush:0,rushN:0,rides:0,clean:0,cleanMax:0,count:{},bonk:0,sign:0,hint:3.2,near:0,over:0,rooms:1,bumpT:0,walls:[]};zadNowe();items=[];bits=[];dust=[];pops.forEach(p=>p.e.remove());pops=[];bend.value.set(0,0);hideGate();room('sklep',0,1);drawHud(1)}
-function room(place,from,first,skarb){S.place=place;S.alarm=0;S.tronAt=1e9;if(place==='muzeum'){if(!S.muz&&(!tronBył||R()<.5))S.tronAt=from+rr(70,120);S.muz=1}S.start=from;S.spi=null;if(S.sky)S.fy+=.5;S.sky=0;if(S.keep){S.ride=S.keep;S.rt=S.keep=0}if(place==='lot'){S.end=from+CFG.lot;S.sky=1;S.ft=0;S.y0=S.ride>0?1.43:-.5;S.ph0=rr(0,6);S.antN=from+30;S.side=1;S.next=from+17;S.keep=S.ride>1?S.ride:0;S.ride=S.hop=S.spin=S.ang=S.dizzy=S.pull=0;S.evs=[];S.ballAt=S.butterAt=1e9;return}if(place==='zjezd'){S.end=from+CFG.zjezd[0];S.spi={a:from+3,b:from+CFG.zjezd[1],dir:R()<.5?-1:1,ph:rr(0,6),pile:0};S.next=from+14;S.evs=[];S.ballAt=S.butterAt=1e9;S.walls=S.walls.filter(w=>w.b>S.d-22);S.walls.push({a:from,b:S.end,p:place});return}S.end=from+CFG.section;S.next=from+(first?22:15);S.wallNext=from+(first?-16:1);S.bigNext=S.next+18;S.hardNext=S.next+(first?45:12);
+function reset(){S={d:0,x:0,tx:0,vx:0,t:0,v:CFG.speed,gap:CFG.gapStart,spin:0,ang:0,dizzy:0,pull:0,safe:0,boost:0,punch:0,slow:0,slowK:1,combo:0,ct:0,sum:0,shown:0,balls:0,ride:0,hop:0,roll:0,tip:0,place:'sklep',next:0,end:0,lane:2,row:0,curve:0,ev:null,evs:[],phase:0,bz:0,muz:0,alarm:0,still:0,sx:0,rush:0,rushN:0,rides:0,clean:0,cleanMax:0,count:{},bonk:0,sign:0,hint:3.2,near:0,over:0,rooms:1,bumpT:0,walls:[]};zadNowe();items=[];bits=[];dust=[];pops.forEach(p=>p.e.remove());pops=[];bend.value.set(0,0);hideGate();room('sklep',0,1);drawHud(1)}
+function room(place,from,first){S.place=place;S.alarm=0;S.tronAt=1e9;if(place==='muzeum'){if(!S.muz&&(!tronBył||R()<.5))S.tronAt=from+rr(70,120);S.muz=1}S.start=from;S.spi=null;if(S.sky)S.fy+=.5;S.sky=0;if(S.keep){S.ride=S.keep;S.rt=S.keep=0}if(place==='lot'){S.end=from+CFG.lot;S.sky=1;S.ft=0;S.y0=S.ride>0?1.43:-.5;S.ph0=rr(0,6);S.antN=from+30;S.side=1;S.next=from+17;S.keep=S.ride>1?S.ride:0;S.ride=S.hop=S.spin=S.ang=S.dizzy=S.pull=0;S.evs=[];S.ballAt=S.butterAt=1e9;return}if(place==='zjezd'){S.end=from+CFG.zjezd[0];S.spi={a:from+3,b:from+CFG.zjezd[1],dir:R()<.5?-1:1,ph:rr(0,6),pile:0};S.next=from+14;S.evs=[];S.ballAt=S.butterAt=1e9;S.walls=S.walls.filter(w=>w.b>S.d-22);S.walls.push({a:from,b:S.end,p:place});return}S.end=from+CFG.section;S.next=from+(first?22:15);S.wallNext=from+(first?-16:1);S.bigNext=S.next+18;S.hardNext=S.next+(first?45:12);
  S.ballAt=first?from+38:R()<CFG.ball*(1-.45*cl(S.t/150,0,1))?from+rr(25,185):1e9;
  S.butterAt=R()<CFG.butter?from+rr(first?55:40,170):1e9;
  // zakręty, esy i zjazdy w losowej kolejności
  S.evs=[];let e=from+(first?46:34),pv='';while(e<S.end-62){const q=R();let k=q<.37?'turn':q<.555?'s':'slide';if(k===pv&&k!=='turn')k='turn';pv=k;const l={turn:36,s:62,slide:44}[k];if(e+l>S.end-22)break;S.evs.push({k,a:e,b:e+l,dir:R()<.5?-1:1});e+=l+rr(21,34)}
- if(skarb){for(let q=from+13;q<from+42;q+=3){const l=Math.round(2+1.6*Math.sin(q*.2));add(pick(PLACES[place].hot),LX[l],q,{ry:rr(-.4,.4)});add(pick(PLACES[place].hot),LX[l<2?l+2:l-2],q+1.2,{ry:rr(-.4,.4)})}S.next=from+45;S.hardNext=from+56;S.bigNext=from+54;S.evs=S.evs.filter(e=>e.a>from+44)}
  S.walls=S.walls.filter(w=>w.b>S.d-22);S.walls.push({a:first?from-40:from,b:S.end,p:place})}
 // zjeżdżalnia: tylko tanie, lekkie rzeczy w falującym rządku, a na dole góra do rozbicia
 // lot: monety w falującej wstędze i anteny obok niej. Nic nie hamuje.
@@ -129,44 +129,41 @@ function spawn(){const P=PLACES[S.place],far=S.d+78;if(S.sky||S.spi){S.sky?spawn
  if(!gate&&S.end<S.d+80)showGate()}
 
 // ================= DRZWI =================
-// Każda ściana ma od 2 do 4 wejść w losowej kolejności. Fasady powstają raz, dla każdej potrzebnej szerokości.
+// Każda ściana ma 2 albo 3 wejścia w losowej kolejności. Fasady powstają raz, dla każdej potrzebnej szerokości.
 function facade(k,w){const id=k+w;if(facades[id])return facades[id];const f=makeFacade(k,'Szyld',w),u=f.userData,p=u.parts,mk=(g,par=f,mt=HMAT)=>{const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;par.add(m);return m};
   mk(p.body);if(k==='dach'){f.visible=false;sc.add(f);return facades[id]={f,bg:new T.Object3D,lv:[],k,w,dw:w}}const top=mk(u.top,f,MAT),[tx,ty,tz,ts,tr]=u.topAt;top.position.set(tx,ty,tz);top.scale.setScalar(ts);top.rotation.x=tr;const s=new T.Mesh(new T.PlaneGeometry(u.sw,.63),bendy(new T.MeshStandardMaterial({map:u.sign,roughness:.7})));s.position.set(0,4.27,.97);s.frustumCulled=false;f.add(s);
-  const bg=new T.Mesh(new T.PlaneGeometry(w-.1,4.4),bendy(new T.MeshBasicMaterial({color:{bank:'#ffe08a',sklep:'#ffe9c4',muzeum:'#f3e4ff',los:'#3b2470',zjezd:'#eaf8ff',klapka:'#ffd23a',lot:'#ffd2b0'}[k]})));bg.position.set(0,2.2,-1.6);bg.frustumCulled=false;f.add(bg);
-  const shut=p.shut&&mk(p.shut),lv=p.leaf?[-1,1].map(q=>{const h=new T.Group;h.position.set(q*u.dw/2,0,0);h.scale.x=-q;f.add(h);mk(p.leaf,h);h.userData.q=q;return h}):[];let flap=null;if(p.flap){flap=mk(p.flap);flap.position.set(0,1.85,0)}
-  f.visible=false;sc.add(f);return facades[id]={f,bg,shut,lv,flap,top,k,w,dw:u.dw}}
-function buildFacades(){for(const w of[5.6,4.2,3.73,2.8])for(const k of['sklep','bank','muzeum','los'])if(k!=='los'||w!==4.2)facade(k,w);facade('zjezd',3.73);facade('zjezd',2.8);facade('klapka',2.8);facade('lot',3.73);facade('lot',2.8);facade('dach',11.2)}
+  const bg=new T.Mesh(new T.PlaneGeometry(w-.1,4.4),bendy(new T.MeshBasicMaterial({color:{bank:'#ffe08a',sklep:'#ffe9c4',muzeum:'#f3e4ff',los:'#3b2470',zjezd:'#eaf8ff',lot:'#ffd2b0'}[k]})));bg.position.set(0,2.2,-1.6);bg.frustumCulled=false;f.add(bg);
+  const shut=p.shut&&mk(p.shut),lv=p.leaf?[-1,1].map(q=>{const h=new T.Group;h.position.set(q*u.dw/2,0,0);h.scale.x=-q;f.add(h);mk(p.leaf,h);h.userData.q=q;return h}):[];
+  f.visible=false;sc.add(f);return facades[id]={f,bg,shut,lv,top,k,w,dw:u.dw}}
+function buildFacades(){for(const w of[5.6,3.73])for(const k of['sklep','bank','muzeum','los'])facade(k,w);facade('zjezd',3.73);facade('lot',3.73);facade('dach',11.2)}
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // nietypowe wejścia losowane po kolei, żeby żadne nie znikało na długo; w pierwszej ścianie rundy jest na zmianę lot i zjeżdżalnia
-let pierwsze='';function special(no=[]){if(!S.bag?.some(k=>!no.includes(k)))S.bag=[...(S.bag||[]),...mix(['los','klapka','zjezd','lot'])];return S.bag.splice(S.bag.findIndex(k=>!no.includes(k)),1)[0]}
-function showGate(){holeU.value.z=0;if(S.place==='lot'){const F=facade('dach',11.2);F.f.visible=true;F.f.position.set(0,0,-S.end);F.f.rotation.set(0,0,0);gate={d:S.end,slots:[{k:'dach',F,x:0,a:-5.6,b:5.6,dw:11.2}],done:0,sink:0,t:0};return}const q=R(),[a,b]=CFG.drzwi,n=S.rooms===1?3:q<a?2:q<a+b?3:4,no=S.place==='zjezd'?['zjezd']:[];let ks=mix(['sklep','bank','muzeum'].filter(k=>k!==S.place)).slice(0,2);if(!S.muz&&!ks.includes('muzeum')&&S.place!=='muzeum')ks[0]='muzeum';
- if(S.rooms===1)ks.push(S.pierwsze=pierwsze=pierwsze==='lot'?'zjezd':'lot');else if(n===2){if(R()<.5)ks=[pick(ks),'los']}else if(n===3)ks.push(special(no));else{const c=special(no);ks.push(c,special([...no,c]))}
- mix(ks);const kl=n===3&&ks.includes('klapka');let x=-5.6;const slots=ks.map(k=>{const w=n===2?5.6:n===4?2.8:kl?(k==='klapka'?2.8:4.2):3.73,F=facade(k,w),o={k,F,x:x+w/2,a:x,b:x+w,dw:F.dw};x+=w;F.f.visible=F.bg.visible=true;F.f.position.set(o.x,0,-S.end);F.f.rotation.set(0,0,0);for(const h of F.lv)h.rotation.y=h.userData.q*.35;if(F.flap)F.flap.rotation.x=0;return o});
+let pierwsze='';function special(no=[]){if(!S.bag?.some(k=>!no.includes(k)))S.bag=[...(S.bag||[]),...mix(['los','zjezd','lot'])];return S.bag.splice(S.bag.findIndex(k=>!no.includes(k)),1)[0]}
+function showGate(){holeU.value.z=0;if(S.place==='lot'){const F=facade('dach',11.2);F.f.visible=true;F.f.position.set(0,0,-S.end);F.f.rotation.set(0,0,0);gate={d:S.end,slots:[{k:'dach',F,x:0,a:-5.6,b:5.6,dw:11.2}],done:0,sink:0,t:0};return}const n=S.rooms>1&&R()<CFG.drzwi?2:3,no=S.place==='zjezd'?['zjezd']:[];let ks=mix(['sklep','bank','muzeum'].filter(k=>k!==S.place)).slice(0,2);if(!S.muz&&!ks.includes('muzeum')&&S.place!=='muzeum')ks[0]='muzeum';
+ if(S.rooms===1)ks.push(S.pierwsze=pierwsze=pierwsze==='lot'?'zjezd':'lot');else if(n===2){if(R()<.5)ks=[pick(ks),'los']}else ks.push(special(no));
+ mix(ks);let x=-5.6;const slots=ks.map(k=>{const w=n===2?5.6:3.73,F=facade(k,w),o={k,F,x:x+w/2,a:x,b:x+w,dw:F.dw};x+=w;F.f.visible=F.bg.visible=true;F.f.position.set(o.x,0,-S.end);F.f.rotation.set(0,0,0);for(const h of F.lv)h.rotation.y=h.userData.q*.35;return o});
  gate={d:S.end,slots,done:0,sink:0,t:0}}
 function hideGate(){if(gate)for(const o of gate.slots)o.F.f.visible=false;gate=null}
-const tol=o=>o.k==='klapka'?.5:Math.max(.55,o.dw/2-.7);
+const tol=o=>Math.max(.55,o.dw/2-.7);
 // premia bez mnożnika
-function bonus(v,n,x=S.x){S.sum+=v;const c=S.count[n]??=[0,0];c[0]++;c[1]+=v;popup('+'+v+' zł',x,3.6)}
+function bonus(v,n,x=S.x){S.sum+=v;if(S.place==='bank')S.bz+=v;const c=S.count[n]??=[0,0];c[0]++;c[1]+=v;popup('+'+v+' zł',x,3.6)}
 // Tobo biegnie tam, gdzie jest większa część dziury. Równo w wejściu przechodzi nim, obok niego przebija ścianę.
 function passGate(){const G=gate.slots;let o=G.find(o=>S.x<o.b)||G.at(-1);const dach=o.k==='dach',okno=o.k==='lot',wall=dach||Math.abs(S.x-o.x)>tol(o);
- // w klapkę trzeba trafić; pudło kończy się w sąsiednim miejscu
- if(o.k==='klapka'&&wall)o=G.filter(q=>q!==o).sort((a,b)=>Math.min(Math.abs(S.x-a.a),Math.abs(S.x-a.b))-Math.min(Math.abs(S.x-b.a),Math.abs(S.x-b.b)))[0];
  const shut=o.k==='bank'||okno;gate.done=1;gate.k=o.k;gate.wall=wall;S.rooms++;
  for(const q of G)q.F.bg.visible=false;
- if(wall||shut){holeU.value.set(S.x,S.ride>0?1.4:.86,1);burst(S.x,1.5,-gate.d,dach?[['plank',14],['plaster',12],['chip',12]]:okno&&!wall?[['shard',16],['plank',6]]:wall?[['plaster',18],['chip',8],['stoney',8]]:[['plank',16],['chip',10]],9);flash(S.x,1.6,-gate.d+.8,5.5);hitFx(wall?1.5:1.1);freeze(.05);S.punch=1;snd.crash(1.4);gain(dach?100:wall?60:40,dach?'Dziura w dachu':wall?'Ściana':okno?'Okno':'Drzwi banku');popup('+'+S.last+' zł',S.x,3.2)}else snd.crash(.4);
+ if(wall||shut){holeU.value.set(S.x,S.ride>0?1.4:.86,1);burst(S.x,1.5,-gate.d,dach?[['plank',14],['plaster',12],['chip',12]]:okno&&!wall?[['shard',16],['plank',6]]:wall?[['plaster',18],['chip',8],['stoney',8]]:[['plank',16],['chip',10]],9);flash(S.x,1.6,-gate.d+.8,5.5);hitFx(wall?1.5:1.1);freeze(.05);S.punch=1;snd.crash(1.4);if(dach||!wall){gain(dach?100:40,dach?'Dziura w dachu':okno?'Okno':'Drzwi banku');popup('+'+S.last+' zł',S.x,3.2)}}else snd.crash(.4);
  S.boost=1;for(let i=0;i<8;i++)puff(S.x+(i%2?1:-1)*rr(1.9,2.9),rr(.1,.9),-gate.d+rr(0,1),rr(1,1.7));
  S.pull=wall&&!dach&&!okno&&S.ride<=0&&S.spin<=0?CFG.bigPull:0;S.safe=0;S.evs=[];
- const win=o.k==='klapka'||o.k==='los',k=o.k==='klapka'||dach?pick(['sklep','bank','muzeum']):o.k==='los'?pick(['sklep','bank','muzeum','zjezd','lot']):o.k;
+ const win=o.k==='los',k=win||dach?pick(['sklep','bank','muzeum']):o.k;
  if(win){snd.win();flash(S.x,1.8,-S.d+.9,6);ringFx(1.5);burst(S.x,1.6,-gate.d-1,[['coin',18]],8)}
- if(o.k==='klapka'){S.sq=.45;bonus(CFG.premiaKlapka,'Klapka')}
- if(o.k==='los'){if(S.balls<CFG.ballMax&&R()<.35){S.balls++;snd.ball();if(!rode)S.tip=5}else bonus(CFG.premiaLos,'Niespodzianka')}
- if(k==='zjezd')snd.wee();if(k==='lot')snd.wiatr();room(k,gate.d,0,o.k==='klapka')}
+ if(o.k==='los'){if(S.balls<CFG.ballMax&&R()<CFG.losKula){S.balls++;snd.ball();if(!rode)S.tip=5}else bonus(CFG.premiaLos,'Niespodzianka')}
+ if(k==='zjezd')snd.wee();if(k==='lot')snd.wiatr();room(k,gate.d,0);if(k==='bank')popup('monety ×'+CFG.bankMonety,S.x,5.2)}
 
 // ================= ROZBIJANIE =================
 function puff(x,y,z,s){if(dust.length<88)dust.push({x,y,z,s,t:0,l:rr(.5,.9),vy:rr(.4,1.4),vx:rr(-.8,.8)})}
 function burst(x,y,z,list,pow=6){for(const[k,n]of list){const m=Math.max(1,Math.round(n*[.7,1.5,2.1][fx]));for(let i=0;i<m;i++){const a=rr(0,6.28),q=rr(.3,1)*pow*.62,light=k==='bill'||k==='leafy';bits.push({k,x:x+rr(-.4,.4),y:y+rr(-.3,.6),z:z+rr(-.4,.4),vx:Math.cos(a)*q,vy:rr(.35,1.25)*pow*(light?.9:1),vz:Math.sin(a)*q-S.v*(light?.55:rr(.35,1.05)),rx:rr(0,6),ry:rr(0,6),rz:rr(0,6),w:rr(-9,9),w2:rr(-9,9),s:k==='stoney'?rr(.5,1.1):R()<.25?rr(1.2,1.7):rr(.6,1.15),light,t:0})}}
  if(bits.length>700)bits.splice(0,bits.length-700)}
-function gain(v,n){const m=S.rush>0?3:S.combo>=CFG.combo2?2:1,a=v*m;S.sum+=a;S.last=a;const c=S.count[n]??=[0,0];c[0]++;c[1]+=a;return a}
+function gain(v,n){const m=S.rush>0?3:S.combo>=CFG.combo2?2:1,a=v*m;S.sum+=a;S.last=a;if(S.place==='bank')S.bz+=a;const c=S.count[n]??=[0,0];c[0]++;c[1]+=a;return a}
 const hitFx=k=>{shake=Math.max(shake,(S.ride>0||S.spin>0?.07:.16)*k*FX[fx].shake)}; // na kuli i maśle uderzenia są ciągłe, więc wstrząs jest słabszy
 // krótkie zwolnienie przy najmocniejszych uderzeniach. Częste zatrzymania wyglądały jak zacinanie się gry.
 let lastStop=-9;const freeze=t=>{if(t<.05||!FX[fx].slow||T0-lastStop<2.5&&T0>=lastStop)return;lastStop=T0;stop=.07};
@@ -331,7 +328,7 @@ function die(){state='over';S.over=0;tobo.mood('panic');snd.crash(1.5);hitFx(1.4
 function overStep(dt){const a=S.over;S.over+=dt;if(gate?.done)hideGate();S.phase+=dt*12*Math.max(0,1-S.over/1.1);S.gap=damp(S.gap,-4.4,4,dt);bend.value.multiplyScalar(Math.exp(-4*dt));if(a<.9&&S.over>=.9){snd.o(160,520,.5,.16,'sine');if(rum)rum.gain.value=0;for(let i=0;i<8;i++)puff(S.x*.3+rr(-1,1),rr(2.4,3.4),-S.d+rr(-.5,1),1.5)}
  if(a<1.35&&S.over>=1.35)showEnd()}
 // zapis rekordu i monet: po przegranej albo po wyjściu do menu
-function bank(){const c=Math.floor(S.sum/CFG.zlNaMonete),rec=S.sum>best;if(rec){best=S.sum;save('tnj-rekord',best)}coins+=c;save('tnj-monety',coins);return{c,rec}}
+function bank(){const c=Math.floor((S.sum+S.bz*(CFG.bankMonety-1))/CFG.zlNaMonete),rec=S.sum>best;if(rec){best=S.sum;save('tnj-rekord',best)}coins+=c;save('tnj-monety',coins);return{c,rec}}
 function showEnd(){snd.sad();const{c:mon,rec}=bank();zadShow('zade');$('zar').textContent='Monety +'+(mon+(S.zm||0));$('raz').textContent='razem '+num(coins);$('tot').textContent=fmt(S.sum);$('rek').className=rec?'on':'';$('best').textContent=rec?'':'Rekord: '+fmt(best);if(rec&&sndOn)setTimeout(()=>snd.o(150,60,.9,.14),1130);const ul=$('list');ul.textContent='';for(const[n,[c,v]]of Object.entries(S.count).sort((a,b)=>b[1][1]-a[1][1]).slice(0,3)){const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=(c>1?c+' x ':'')+n.toLowerCase();b.textContent=fmt(v);li.append(a,b);ul.append(li)}const li=document.createElement('li');li.className='w';li.textContent=pick(['Świadek: gołąb. Odmawia zeznań.','Tobo twierdzi, że tylko przechodził.','Tobo twierdzi, że tak już było.','Podejrzany: duży, szary, niewinny.']);ul.append(li);$('end').classList.add('on');$('hud').style.opacity=0;$('pause').style.display='none'}
 const num=n=>n>=10000?String(n).replace(/\B(?=(\d{3})+$)/g,' '):String(n),fmt=n=>num(n)+' zł';
 
@@ -369,7 +366,7 @@ let shT=0,shS=0;let DT=0;function view(dt){const CU=state==='cut'||state==='menu
    {const q=S.punch*.17;const u=Math.sin(cl((S.sq||0)/.45,0,1)*3.14);e.scale.set(.57*(1+q)*(1-.38*u),.57*(1-q*.8)*(1-.2*u),.57*(1+q*.5)*(1+.4*u))}S.yaw=damp(S.yaw||0,cl(-S.vx*.055,-.5,.5)+(S.sli?turn*-.5:turn*-1.05),10,dt);e.position.set(S.x,sl?.1:0,z+(S.bumpT>0?Math.sin(S.bumpT/.35*3.14)*.7:0));if(S.ride>0){const u=Math.min(1,S.rt/.32),p=Math.min(1,S.rt/.42),end=S.ride<2?Math.max(0,Math.sin(S.ride*15.7))*.09:0;put('ball',S.x,1,z,S.roll,0,0,(p<.6?1.22*ease(p/.6):1+.22*ease((1-p)/.4))+end);e.position.y=1.93*ease(u)+Math.sin(u*3.14)*1.1;tobo.pose('run',S.phase*1.25)}
    else if(S.hop>0){const u=1-S.hop/HOP,g=u<.25?1+.22*ease(u/.25):1.22*(1-ease((u-.25)/.3));if(g>.02)put('ball',S.x,1,z,S.roll,u*14,0,g);const w=cl((u-.1)/.9,0,1);e.position.y=1.93*(1-w*w)+Math.sin(w*3.14)*1.25;tobo.pose('fall',S.t*.5)}if(S.sky){const u=S.ft,mach=u<1.7?1:.25+.75*Math.max(0,Math.sin(u*1.35))**6;tobo.mood(u<1.1||mach>.8?'panic':'happy');tobo.pose(u<.8?'fall':'lot',S.t,mach);e.position.y=.5+S.fy+S.y0*Math.exp(-u*5);e.scale.setScalar(.57)}else if(S.fy)e.position.y+=S.fy;const wob=S.sky?Math.sin(S.ft*2.7)*.09:S.ride>0?Math.sin(S.t*7)*.09:0;if(S.spin>0){tobo.pose('fall',S.t*.6);e.position.y=.12}e.rotation.set((S.dip?-.12*S.dip:0)+(S.spin>0?Math.sin(S.ang*.8)*.2:0),Math.PI+S.yaw+S.ang,(S.spin>0?Math.cos(S.ang*.8)*.2:0)+(S.dizzy>0?Math.sin(S.dizzy*14)*.16:0)+cl(S.vx*(S.sky?.055:.02),S.sky?-.5:-.2,S.sky?.5:.2)+turn*.22+wob+(S.bonk>0?Math.sin(S.bonk*22)*.12:0));
    const back=!S.sky&&(panic||(S.t%9>7.6&&S.ride<=0)||T0<.5);S.look=damp(S.look||0,S.bonk>0?0:back?(S.x>0?-1.75:1.75):0,8,dt);tobo.head.rotation.set(S.ride>0?-.12:-.02,S.look,S.bonk>0?Math.sin(S.bonk*16)*.3:0)}}
- if(gate){for(const{F,k}of gate.slots){F.f.position.y=-gate.sink;if(gate.done)F.f.rotation.x=-Math.min(.5,gate.sink*.1);for(const h of F.lv)h.rotation.y=damp(h.rotation.y,h.userData.q*(gate.d-S.d<11?1.75:.35),9,dt);if(F.flap)F.flap.rotation.x=gate.done&&gate.k==='klapka'&&!gate.wall?damp(F.flap.rotation.x,1.9,16,dt):Math.sin(S.t*5)*.16;if(k==='los'||k==='zjezd')F.top.rotation.y=Math.sin(S.t*3)*.5;if(k==='klapka')F.top.rotation.z=S.t*3}}
+ if(gate){for(const{F,k}of gate.slots){F.f.position.y=-gate.sink;if(gate.done)F.f.rotation.x=-Math.min(.5,gate.sink*.1);for(const h of F.lv)h.rotation.y=damp(h.rotation.y,h.userData.q*(gate.d-S.d<11?1.75:.35),9,dt);if(k==='los'||k==='zjezd')F.top.rotation.y=Math.sin(S.t*3)*.5;}}
  for(const k in pools){const p=pools[k],M=p.m.instanceMatrix;p.near=p.c;if(p.f){M.array.set(p.f*16===p.far.length?p.far:p.far.subarray(0,p.f*16),p.c*16);p.c+=p.f}p.m.count=p.c;p.m.visible=p.c>0;if(p.c){M.clearUpdateRanges();M.addUpdateRange(0,p.c*16);M.needsUpdate=true}}
  // kolor powietrza
  const fc=FC.set(P.fog);if(S.rush>0&&state==='run')fc.lerp(RC,.55);if(S.alarm&&state==='run')fc.lerp(AC,.3+.2*Math.sin(S.alarm*4.2));sc.fog.color.lerp(fc,1-Math.exp(-3*dt));sc.background.copy(sc.fog.color);

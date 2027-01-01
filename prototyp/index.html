@@ -86,11 +86,11 @@ button:focus-visible{outline:4px solid var(--kobalt);outline-offset:3px;border-r
 <script>
 // Numer wersji jest tylko w dwóch miejscach: tutaj (WER i ?v=) i w wersja.json. Zmienia go skrypt wydania.
 // Gra pyta serwer o najnowszą wersję z pominięciem pamięci telefonu i w razie potrzeby sama się przeładowuje.
-const WER=17;window.tnjWersja=WER;document.getElementById('wer').textContent='wersja '+WER;
+const WER=18;window.tnjWersja=WER;document.getElementById('wer').textContent='wersja '+WER;
 let tnjNowa=0;window.tnjSprawdz=async()=>{try{const r=await fetch('wersja.json?t='+Date.now(),{cache:'no-store'});if(r.ok)tnjNowa=+(await r.json()).wersja||0;tnjOdswiez()}catch{}};
 window.tnjOdswiez=()=>{if(tnjNowa<=WER||window.tnj&&tnj.state!=='menu')return;const u=new URL(location.href);if(u.searchParams.get('v')===String(tnjNowa))return;u.searchParams.set('v',tnjNowa);location.replace(u)};
 tnjSprawdz();document.addEventListener('visibilitychange',()=>document.hidden||tnjSprawdz());addEventListener('pageshow',e=>e.persisted&&tnjSprawdz());
 </script>
-<script type="importmap">{"imports":{"three":"./lib/three.module.js","./game.js":"./game.js?v=17","./models.js":"./models.js?v=17"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","./game.js":"./game.js?v=18","./models.js":"./models.js?v=18"}}</script>
 <script type="module">import './game.js'</script>
 </body></html>
