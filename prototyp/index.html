@@ -31,6 +31,8 @@ button:focus-visible{outline:4px solid var(--kobalt);outline-offset:3px;border-r
 #kule b,#monety b{position:absolute;left:33px;top:27px;padding:0 9px 0 8px;font-size:23px;line-height:29px;transform:rotate(-7deg)}
 #kule.hop b{animation:hop .3s}@keyframes hop{50%{transform:rotate(8deg) scale(1.45)}}
 .pop{position:fixed;left:0;top:0;padding:0 11px;font-size:25px;line-height:33px;pointer-events:none;will-change:transform;white-space:nowrap}
+.pop.uklad{font-size:26px;line-height:38px;padding:0 16px;z-index:3;background:#fff6e6;color:#b3261e}
+#kombo{position:fixed;top:calc(max(4%,env(safe-area-inset-top)) + 112px);left:50%;transform:translateX(-50%) rotate(-1.5deg);display:flex;align-items:center;gap:3px;padding:3px 10px;background:#fff6e6;clip-path:polygon(0 0,7% 7%,14% 0,50% 3%,86% 0,93% 7%,100% 0,98% 50%,100% 100%,93% 93%,86% 100%,50% 97%,14% 100%,7% 93%,0 100%,2% 50%);opacity:0;transition:opacity .25s;pointer-events:none}#kombo.on{opacity:1;animation:kombo .25s}@keyframes kombo{from{transform:translateX(-50%) rotate(-1.5deg) scale(1.3)}}#kombo svg{width:25px;height:25px;fill:none;stroke:#4a2418;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}#kombo b{font-weight:400;font-size:24px;line-height:28px;color:#b3261e;margin-left:3px}
 .pop.duza{font-size:44px;line-height:54px;padding:0 18px;z-index:3}
 #pause{position:fixed;right:10px;top:calc(var(--gora) + 2px);width:56px;height:54px;background:url(ui/okragla.webp) center/100% 100%;filter:drop-shadow(0 4px 4px #5a231455)}#pause:active{transform:scale(.92)}
 /* przyciski: naklejki z odklejonym rogiem */
@@ -86,7 +88,7 @@ button:focus-visible{outline:4px solid var(--kobalt);outline-offset:3px;border-r
 <div id="monety"><b></b></div><div id="kule"><b></b></div><button id="pause" aria-label="Pauza"></button>
 <svg id="hint" class="kreda" viewBox="0 0 210 70"><path class="l" d="M84 36C62 33 42 37 20 35M39 15C32 23 26 29 19 35c9 6 15 12 22 21"/><path class="p" d="M126 35c22 3 43-1 65 1M171 15c8 8 13 14 20 21-8 5-14 11-21 20"/></svg>
 <svg id="tap" class="kreda" viewBox="0 0 210 100"><circle cx="105" cy="50" r="42"/><circle cx="105" cy="50" r="42"/><path class="k" d="M24 22c52-5 110-4 161 0 6 17 5 38 1 57-54 4-110 4-162-1-4-18-4-37 0-56z" stroke-width="6"/><text x="105" y="62">Spacja</text></svg>
-<div id="zadb"></div><div id="zrob"><img alt=""><i></i><b></b></div>
+<div id="kombo"></div><div id="zadb"></div><div id="zrob"><img alt=""><i></i><b></b></div>
 <div id="menu"><div id="zadm" class="zad"></div><button class="go" id="start">Start</button></div><small id="wer"></small>
 <div id="end" class="panel"><div id="say">To nie ja!</div><div id="dol"><div id="zade" class="zad"></div><div id="rec"><p>PARAGON ZA SZKODY<br>Sprawca: nieznany<br>Czas ucieczki: <span id="czas"></span></p><span id="rek">REKORD!</span><ul id="list"></ul><div id="suma"><span>SUMA</span><span id="tot"></span></div><div class="mon"><span id="zar"></span><span id="raz"></span></div><p id="best"></p></div><button class="go" id="again">Jeszcze raz</button></div></div>
 <div id="stop" class="panel"><div id="zads" class="zad"></div><div id="kartka"><svg class="s" viewBox="0 0 200 90" fill="none"><path d="M4 90L100 8l96 82" stroke="#fff1dc" stroke-width="5"/><path d="M4 90L100 8l96 82" stroke="#c33a28" stroke-width="5" stroke-dasharray="7 7"/><circle cx="100" cy="9" r="8" fill="#55526a"/><circle cx="98" cy="7" r="3" fill="#a9a6ba"/></svg><h1>Zaraz <br>wracam</h1><div class="op">Widok<div id="wid"><button>nowy</button><button>dawny</button></div></div><div class="op">Efekty<div id="fx"><button>mało</button><button>średnio</button><button>dużo</button></div></div><div class="op">Dźwięk<div id="snd"><button>pełny</button><button>efekty</button><button>nic</button></div></div><div class="op" id="odane"><span>Dane gry<br><small id="nrg"></small></span><div id="dane"><button>tak</button><button>nie</button></div></div><button class="go" id="resume">Gram dalej</button><button class="maly" id="domenu">Do menu</button></div></div>
@@ -95,11 +97,11 @@ button:focus-visible{outline:4px solid var(--kobalt);outline-offset:3px;border-r
 <script>
 // Numer wersji jest tylko w dwóch miejscach: tutaj (WER i ?v=) i w wersja.json. Zmienia go skrypt wydania.
 // Gra pyta serwer o najnowszą wersję z pominięciem pamięci telefonu i w razie potrzeby sama się przeładowuje.
-const WER=37;window.tnjWersja=WER;document.getElementById('wer').textContent='wersja '+WER;
+const WER=38;window.tnjWersja=WER;document.getElementById('wer').textContent='wersja '+WER;
 let tnjNowa=0;window.tnjSprawdz=async()=>{try{const r=await fetch('wersja.json?t='+Date.now(),{cache:'no-store'});if(r.ok)tnjNowa=+(await r.json()).wersja||0;tnjOdswiez()}catch{}};
 window.tnjOdswiez=()=>{if(tnjNowa<=WER||window.tnj&&tnj.state!=='menu')return;const u=new URL(location.href);if(u.searchParams.get('v')===String(tnjNowa))return;u.searchParams.set('v',tnjNowa);location.replace(u)};
 tnjSprawdz();document.addEventListener('visibilitychange',()=>document.hidden||tnjSprawdz());addEventListener('pageshow',e=>e.persisted&&tnjSprawdz());
 </script>
-<script type="importmap">{"imports":{"three":"./lib/three.module.js","./game.js":"./game.js?v=37","./models.js":"./models.js?v=37"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","./game.js":"./game.js?v=38","./models.js":"./models.js?v=38"}}</script>
 <script type="module">import './game.js'</script>
 </body></html>
