@@ -1,7 +1,7 @@
 // „To nie ja!” prototyp. Logika gry, kamera, lawina, scenka startowa i dźwięk. Modele są w models.js.
 import * as T from 'three';
 import {RoomEnvironment} from './lib/RoomEnvironment.js';
-import {makeAtlas,makeProps,makeWalls,makeWalls2,makeCeiling,SKLEP,makeFacade,Elephant,bend,bendy,holey,holeU,matU} from './models.js';
+import {makeAtlas,makeProps,makeWalls,makeWalls2,makeCeiling,makeSky,SLONCE,SKLEP,makeFacade,Elephant,bend,bendy,holey,holeU,matU} from './models.js';
 const $=i=>document.getElementById(i),R=Math.random,rr=(a,b)=>a+(b-a)*R(),pick=a=>a[Math.floor(R()*a.length)],cl=(x,a,b)=>Math.min(b,Math.max(a,x)),mixf=(a,b,t)=>a+(b-a)*t,ease=t=>{t=cl(t,0,1);return t*t*(3-2*t)},damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 
 // ================= USTAWIENIA DO STROJENIA =================
@@ -55,7 +55,7 @@ const PLACES={
  bank:{light:['plant','chair','rope','carton','plant','cash'],hot:['pig','pig','cash'],big:['desk','atm'],wall:['atm','desk'],hard:['safe','filar'],pw:.22,ph:.3,pb:.2,floor:['#fbf6e6','#bfe0cd'],fog:'#ffe7ae',walls:'bank'},
  muzeum:{light:['rope','rope','chair','golab','golab','carton','plant'],hot:['korona','korona','golab'],big:['dino'],wall:['obraz','obraz2','obraz','rama'],hard:['sarkofag','filar'],pw:.33,ph:.75,pb:.35,brzeg:1,floor:['#efe6f2','#d9cbe6'],fog:'#eadcf6',walls:'muzeum'},
  zjezd:{light:['duck','roll'],hot:['duck'],big:[],wall:[],hard:[],pw:0,ph:0,pb:0,floor:['#8fd0f7','#6fbdf0'],fog:'#b4e2ff',walls:'zjezd'},
- lot:{light:['mon'],hot:['antena'],big:[],wall:[],hard:[],pw:0,ph:0,pb:0,floor:['#eebf95','#e8b488'],fog:'#cfeaf5',walls:''}};
+ lot:{light:['mon'],hot:['antena'],big:[],wall:[],hard:[],pw:0,ph:0,pb:0,floor:['#eebf95','#e8b488'],fog:'#c9e6f4',walls:''}};
 
 // ================= SCENA =================
 const cv=$('c'),ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
@@ -75,14 +75,16 @@ const M4=new T.Matrix4,Z4=new T.Matrix4().makeScale(0,0,0),VP=new T.Vector3,VS=n
 function pool(name,geo,n,mat=MAT,sh=true){const m=new T.InstancedMesh(geo,mat,n);m.frustumCulled=false;m.castShadow=sh;m.receiveShadow=true;m.count=0;m.instanceMatrix.setUsage(T.DynamicDrawUsage);sc.add(m);if(sh){m.onBeforeShadow=()=>{m.count=pools[name].near};m.onAfterShadow=()=>{m.count=pools[name].c}}return pools[name]={m,n,c:0,f:0,near:0,far:new Float32Array(n*16)}}
 // rzeczy daleko przed słoniem trafiają na koniec listy i nie są liczone do cieni, bo i tak ich tam nie widać
 let farZ=-1e9;function put(name,x,y,z,rx,ry,rz,s,sy=s,sz=s){const p=pools[name];if(p.c+p.f>=p.n)return;M4.compose(VP.set(x,y,z),QT.setFromEuler(EU.set(rx,ry,rz)),VS.set(s,sy,sz));if(z<farZ)M4.toArray(p.far,p.f++*16);else M4.toArray(p.m.instanceMatrix.array,p.c++*16)}
-const CAP={monL:80,shard:330,shardB:220,shardO:110,coin:240,bill:150,plank:110,chip:60,metal:90,leafy:60,stoney:60,plaster:60,smear:40,shelf:34,shelf2:34,cup:60,cup2:50,vase:50,vase2:50,pot:40,pot2:40,chair:60,carton:40,pig:40,duck:150,roll:130,gora:2,pyt:2,cloud:30,antena:12,gumka:60,latawiec:8,balonA:10,balonB:10,balonC:10,balonT:2,piana:80,fNamiot:12,fNamiot2:12,fStragan:16,fKolo:8,fStojak:8,fLudzie:40,fGirlanda:10,drzewo:40,kosc:120,obraz:30,obraz2:30,rama:20,tron:2,golab:24,korona:24,dino:14,sarkofag:16,czaszka:2,dom:30,dom2:30,dom3:30,dom4:30,lotnia:1,slimak:4};
-for(const k in props)pool(k,props[k],CAP[k]||24,MAT,!/^(dom|cloud|w[A-Z]|drzewo|balonC|f[A-Z])/.test(k));
+const CAP={monL:80,shard:330,shardB:220,shardO:110,coin:240,bill:150,plank:110,chip:60,metal:90,leafy:60,stoney:60,plaster:60,smear:40,shelf:34,shelf2:34,cup:60,cup2:50,vase:50,vase2:50,pot:40,pot2:40,chair:60,carton:40,pig:40,duck:150,roll:130,gora:2,pyt:2,cloud:30,topola:40,krzak:70,plotek:60,antena:12,gumka:60,latawiec:8,balonA:10,balonB:10,balonC:10,balonT:2,piana:80,fNamiot:12,fNamiot2:12,fStragan:16,fKolo:8,fStojak:8,fGirlanda:10,drzewo:40,kosc:120,obraz:30,obraz2:30,rama:20,tron:2,golab:24,korona:24,dino:14,sarkofag:16,czaszka:2,dom:30,dom2:30,dom3:30,dom4:30,lotnia:1,slimak:4};
+for(const k in props)pool(k,props[k],CAP[k]||24,MAT,!/^(dom|cloud|w[A-Z]|drzewo|topola|krzak|plotek|balonC|f[A-Z])/.test(k));
 {const w=makeWalls();pool('w_sklep',w.sklep,70,MAT,false);pool('w_bank',w.bank,70,MAT,false);pool('w_muzeum',w.muzeum,70,MAT,false);pool('w_zjezd',w.zjezd,70,MAT,false)}
 // przytulny widok: sklepienie ze świetlikami, plamy słońca na podłodze i ściana szczytowa z oknem nad drzwiami
-const SUF=makeCeiling(),szczyt=new T.Mesh(SUF.szczyt,SUF.end.sklep);szczyt.frustumCulled=false;szczyt.visible=false;sc.add(szczyt);
-{const w=makeWalls2();for(const k in w)pool('v_'+k,w[k],w[k]&&/F$/.test(k)?40:/[A-Z]/.test(k)?14:24,MAT,false);for(const k in SUF.mat)pool('d_'+k,SUF.geo,24,SUF.mat[k],false);
- const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),G=g.createRadialGradient(64,64,20,64,64,63);G.addColorStop(0,'rgba(255,226,150,.5)');G.addColorStop(.7,'rgba(255,214,130,.34)');G.addColorStop(1,'rgba(255,205,120,0)');g.fillStyle=G;g.fillRect(0,0,128,128);g.globalCompositeOperation='destination-out';g.strokeStyle='#0006';g.lineWidth=4;for(let i=0;i<4;i++){const a=i/4*3.1416+.39;g.beginPath();g.moveTo(64-64*Math.cos(a),64-64*Math.sin(a));g.lineTo(64+64*Math.cos(a),64+64*Math.sin(a));g.stroke()}
- pool('slonce',new T.PlaneGeometry(1,1,1,4).rotateX(-Math.PI/2),24,bendy(new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.3})),false).m.receiveShadow=false}
+const SUF=makeCeiling(),szczyt=new T.Mesh(SUF.szczyt,SUF.end.sklep);szczyt.frustumCulled=false;szczyt.visible=false;sc.add(szczyt);const szRama=new T.Mesh(SUF.ramaSz.sklep,MAT);szRama.frustumCulled=false;szczyt.add(szRama);const niebo=makeSky();sc.add(niebo);
+{const w=makeWalls2();for(const k in w)pool('v_'+k,w[k],w[k]&&/F$/.test(k)?40:/[A-Z]/.test(k)?14:24,MAT,false);for(const k in SUF.mat){pool('d_'+k,SUF.geo,24,SUF.mat[k],false);pool('r_'+k,SUF.ramy[k],24,MAT,false)}
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),G=g.createRadialGradient(128,128,20,128,128,126);G.addColorStop(0,'rgba(255,226,150,.5)');G.addColorStop(.86,'rgba(255,218,138,.42)');G.addColorStop(.97,'rgba(255,205,120,0)');g.fillStyle=G;g.fillRect(0,0,256,256);g.globalCompositeOperation='destination-out';
+ // te same szprosy co w oknie: środkowy pierścień, krzyż i osiem promieni; brzegi miękkie jak w prawdziwym cieniu
+ for(const[w,a]of[[11,.3],[7,.45],[4,.6]]){g.strokeStyle=`rgba(0,0,0,${a})`;g.lineWidth=w;const q=118;g.beginPath();g.arc(128,128,q*.45,0,7);g.stroke();g.beginPath();for(let i=0;i<8;i++){const t=i/8*6.28318+.39;g.moveTo(128+q*.45*Math.cos(t),128-q*.45*Math.sin(t));g.lineTo(128+q*Math.cos(t),128-q*Math.sin(t))}g.moveTo(128-q*.45,128);g.lineTo(128+q*.45,128);g.moveTo(128,128-q*.45);g.lineTo(128,128+q*.45);g.stroke()}
+ const add={transparent:true,depthWrite:false,blending:T.AdditiveBlending};pool('slonce',SUF.pl,24,bendy(new T.MeshBasicMaterial({map:new T.CanvasTexture(c),opacity:.3,...add})),false).m.receiveShadow=false;pool('sloncO',SUF.plO,20,bendy(new T.MeshBasicMaterial({color:'#ffdc90',opacity:.17,...add})),false).m.receiveShadow=false}
 const WIN=document.createElement('div');let wno=-1;
 // światło: cień przy ścianach, mocniejszy kontrast
 {const c2=document.createElement('canvas');c2.width=64;c2.height=4;const g2=c2.getContext('2d'),K=g2.createLinearGradient(0,0,64,0);K.addColorStop(0,'rgba(96,40,24,.62)');K.addColorStop(.45,'rgba(96,40,24,.2)');K.addColorStop(1,'rgba(96,40,24,0)');g2.fillStyle=K;g2.fillRect(0,0,64,4);
@@ -102,7 +104,7 @@ const STOPY={};for(const k in props){const g=props[k];g.computeBoundingBox();con
 const hemi=sc.children.find(o=>o.isHemisphereLight),SW={w:[3.3,.6,.3],z:[2.6,1.1,.48]},S1=new T.Color('#ffd9a6'),H1=hemi.color.clone();let xr=0;sun.color.copy(S1);pools.slonce.m.material.opacity=.42;let swk=1;
 function swiatlo(dt){matU.value=damp(matU.value,SUF.mat[S.place]?1:0,4,dt);swk=damp(swk,SUF.mat[S.place]&&!S.sky?1:0,3,dt);const q=i=>mixf(SW.z[i],SW.w[i],swk);sun.intensity=q(0);hemi.intensity=q(1);sc.environmentIntensity=q(2);
  // mgła została tylko na dworze (lot, zjeżdżalnia) i w dawnym widoku. Przy x3 i alarmie barwi się samo światło.
- const k=widok*swk;sc.fog.near=26+k*900;sc.fog.far=82+k*2400;const run=state==='run';xr=damp(xr,run&&S.rush>0&&S.ride<=0?k:0,4,dt);const al=run&&S.alarm?k*(.3+.2*Math.sin(S.alarm*4.2)):0;
+ const k=widok*swk;const fl=S.cs||0;sc.fog.near=26+k*900+fl*24;sc.fog.far=82+k*2400+fl*50;const run=state==='run';xr=damp(xr,run&&S.rush>0&&S.ride<=0?k:0,4,dt);const al=run&&S.alarm?k*(.3+.2*Math.sin(S.alarm*4.2)):0;
  hemi.color.copy(H1).lerp(RC,xr*.9).lerp(AC,al*1.5);sun.color.copy(S1).lerp(RC,xr*.6).lerp(AC,al);
  const o=Math.round((.15+.85*swk)*20)/20;if(o!==wno)WIN.style.opacity=wno=o}
 // podłoga z lekko lśniących płytek: 6 na szerokość korytarza, wzór powtarza się co 4 rzędy
@@ -219,7 +221,7 @@ function spawn(){const P=PLACES[S.place],far=S.d+78;if(S.sky||S.spi){S.sky?spawn
 // ================= DRZWI =================
 // Każda ściana ma 2 albo 3 wejścia w losowej kolejności. Fasady powstają raz, dla każdej potrzebnej szerokości.
 function facade(k,w){const id=k+w;if(facades[id])return facades[id];const f=makeFacade(k,'Szyld',w),u=f.userData,p=u.parts,mk=(g,par=f,mt=HMAT)=>{const m=new T.Mesh(g,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;par.add(m);return m};
-  mk(p.body);if(k==='dach'){f.visible=false;sc.add(f);return facades[id]={f,bg:new T.Object3D,lv:[],k,w,dw:w}}const top=mk(u.top,f,MAT),[tx,ty,tz,ts,tr]=u.topAt;top.position.set(tx,ty,tz);top.scale.setScalar(ts);top.rotation.x=tr;const s=new T.Mesh(new T.PlaneGeometry(u.sw,.52),bendy(new T.MeshStandardMaterial({map:u.sign,roughness:.7})));s.position.set(0,4.2,.63);s.frustumCulled=false;f.add(s);
+  mk(p.body);if(k==='dach'){f.visible=false;sc.add(f);return facades[id]={f,bg:new T.Object3D,lv:[],k,w,dw:w}}const top=mk(u.top,f,MAT),[tx,ty,tz,ts,tr]=u.topAt;top.position.set(tx,ty,tz);top.scale.setScalar(ts);top.rotation.x=tr;if(u.sign){const s=new T.Mesh(new T.PlaneGeometry(u.sw,.52),bendy(new T.MeshStandardMaterial({map:u.sign,roughness:.7})));s.position.set(0,4.2,.63);s.frustumCulled=false;f.add(s);}
   const bg=new T.Mesh(new T.PlaneGeometry(w-.1,4.4),bendy(new T.MeshBasicMaterial({color:{bank:'#ffe08a',sklep:'#ffe9c4',muzeum:'#f3e4ff',los:'#ffe36b',zjezd:'#eaf8ff',lot:'#ffd2b0'}[k]})));bg.position.set(0,2.2,-1.6);bg.frustumCulled=false;f.add(bg);
   const zam=k==='bank'||k==='lot',lv=p.leaf?[-1,1].map(q=>{const h=new T.Group;h.position.set(q*u.dw/2,0,0);h.scale.x=-q;f.add(h);mk(p.leaf,h);h.userData.q=q;return h}):[];
   f.visible=false;sc.add(f);return facades[id]={f,bg,zam,lv,top,k,w,dw:u.dw}}
@@ -473,21 +475,31 @@ function showEnd(){snd.sad();const{c:mon,rec}=bank();zadShow('zade');$('zar').te
 const num=n=>n>=10000?String(n).replace(/\B(?=(\d{3})+$)/g,' '):String(n),fmt=n=>num(n)+' zł';
 
 // ================= FESTYN POD LOTEM =================
-const grunt=new T.Mesh(new T.PlaneGeometry(120,130,1,40),bendy(new T.MeshStandardMaterial({color:'#9bd67c',roughness:1})));grunt.rotation.x=-Math.PI/2;grunt.frustumCulled=false;grunt.visible=false;sc.add(grunt);
+// łąka: pasy koszonej trawy, kępki i stokrotki; obraz stoi w miejscu, a Tobo leci nad nim
+function laka(al){const W=al?512:1024,c=document.createElement('canvas');c.width=W;c.height=1024;const g=c.getContext('2d');let sd=al?31:9;const rn=()=>(sd=sd*16807%2147483647)/2147483647,wsz=(x,y,f)=>{for(const a of al?[0]:[-W,0,W])for(const b of[-1024,0,1024])f(x+a,y+b)};
+ if(al){g.beginPath();for(const s of[-1,1])for(let i=0;i<=64;i++){const y=s<0?i*16:1024-i*16,t=y/1024*6.28318,x=W/2+s*(W*.39+10*Math.sin(t*3+s)+7*Math.sin(t*7+s*2));g[i||s>0?'lineTo':'moveTo'](x,y)}g.closePath();g.fillStyle='#e9c98d';g.shadowColor='#c9a265';g.shadowBlur=16;g.fill();g.shadowBlur=0;g.save();g.clip();for(let i=0;i<120;i++){const x=rn()*W,y=rn()*1024,q=20+rn()*60,a=rn()<.5;wsz(x,y,(x,y)=>{const G=g.createRadialGradient(x,y,0,x,y,q);G.addColorStop(0,a?'rgba(255,236,190,.5)':'rgba(205,160,100,.28)');G.addColorStop(1,'rgba(230,200,140,0)');g.fillStyle=G;g.fillRect(x-q,y-q,2*q,2*q)})}for(let i=0;i<90;i++){const x=rn()*W,y=rn()*1024,q=3+rn()*6;g.fillStyle=rn()<.5?'#fff1cf':'#c99f63';g.beginPath();g.ellipse(x,y,q*1.3,q,0,0,7);g.fill()}g.restore()}
+ else{g.fillStyle='#86c95f';g.fillRect(0,0,W,1024);for(let i=0;i<4;i++){g.fillStyle='rgba(190,232,120,.28)';g.fillRect(0,i*256,W,128)}for(let i=0;i<150;i++){const x=rn()*W,y=rn()*1024,q=40+rn()*110,a=rn()<.5;wsz(x,y,(x,y)=>{const G=g.createRadialGradient(x,y,0,x,y,q);G.addColorStop(0,a?'rgba(200,232,110,.3)':'rgba(60,150,80,.24)');G.addColorStop(1,'rgba(120,190,90,0)');g.fillStyle=G;g.fillRect(x-q,y-q,2*q,2*q)})}
+  g.lineCap='round';for(let i=0;i<900;i++){const x=rn()*W,y=rn()*1024,h=7+rn()*9;g.strokeStyle=rn()<.5?'rgba(66,150,72,.55)':'rgba(205,238,130,.6)';g.lineWidth=2.4;wsz(x,y,(x,y)=>{g.beginPath();for(const k of[-1,0,1]){g.moveTo(x,y);g.lineTo(x+k*h*.45,y-h)}g.stroke()})}
+  for(let i=0;i<46;i++){const X=rn()*W,Y=rn()*1024,c=['#fffdf4','#fffdf4','#ffe25e','#ff9db0'][i%4];for(let n=0;n<6;n++){const x=X+(rn()-.5)*90,y=Y+(rn()-.5)*70;wsz(x,y,(x,y)=>{g.fillStyle=c;for(let k=0;k<5;k++){g.beginPath();g.arc(x+4.6*Math.cos(k*1.257),y+4.6*Math.sin(k*1.257),3.3,0,7);g.fill()}g.fillStyle='#f5b81f';g.beginPath();g.arc(x,y,2.6,0,7);g.fill()})}}}
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t}
+const ziemia=(w,t,al)=>{t.repeat.set(al?1:w/14,150/14);const m=new T.Mesh(new T.PlaneGeometry(w,150,1,50),bendy(new T.MeshStandardMaterial({map:t,roughness:1,transparent:!!al,depthWrite:!al})));m.rotation.x=-Math.PI/2;m.frustumCulled=false;m.visible=false;m.receiveShadow=false;sc.add(m);return m},grunt=ziemia(140,laka(),0);
 const DOMY=['dom','dom2','dom3','dom4'];
-const alejka=new T.Mesh(new T.PlaneGeometry(4.6,130,1,40),bendy(new T.MeshStandardMaterial({color:'#f3dba6',roughness:1})));alejka.rotation.x=-Math.PI/2;alejka.frustumCulled=false;alejka.visible=false;sc.add(alejka);
-// jarmark na łące: po obu stronach alejki namioty, stragany, diabelski młyn i machający ludzie, a dalej wolno płyną balony
-const FEST=['namiot','stragany','mlyn','namiot2','stragany','namiot'];
-function drawFestyn(z){const A=(S.alt||3)+6,Y=-A-.5;grunt.position.set(0,Y-.05,z-50);alejka.position.set(0,Y+.02,z-50);
- for(let d=Math.floor((S.d-14)/13)*13;d<S.d+84;d+=13){const q=Math.round(d/13),dom=d<S.start+5||d>S.end-12;if(d<S.start-2||d>S.end+4)continue;
+const alejka=ziemia(6.6,laka(1),1);
+// festyn na łące: po obu stronach alejki namioty, stragany i diabelski młyn, dalej płotki, krzaki, drzewa i wolno płynące balony
+const FEST=['namiot','stragany','mlyn','namiot2','stragany','namiot'],cienF=(x,y,z,a,b)=>put('cien',x,y+.06,z,0,0,0,a,1,b||a);
+function drawFestyn(z){const A=(S.alt||3)+6,Y=-A-.5;grunt.position.set(0,Y-.05,z-55);alejka.position.set(0,Y+.02,z-55);grunt.material.map.offset.y=alejka.material.map.offset.y=(S.d/14)%1;
+ for(let d=Math.floor((S.d-14)/13)*13;d<S.d+118;d+=13){const q=Math.round(d/13),dom=d<S.start+5||d>S.end-12,bl=d<S.d+62;if(d<S.start-2||d>S.end+4)continue;
   if(dom){for(const i of[-2,-1,1,2])put(DOMY[(q+i+8)%4],Math.sign(i)*(Math.abs(i)===1?6.8:18.4),-A+2,-d,0,0,0,1);continue}
-  for(const sg of[-1,1]){const k=FEST[(q*2+(sg>0?1:0)+S.festN)%6],x=sg*8.2;
-   if(k==='stragany')for(const w of[-3,2.6]){put('fStragan',sg*5.3,Y,-d+w,0,-sg*1.57,0,1);if(d<S.d+55)put('fLudzie',sg*3.2,Y+Math.abs(Math.sin(S.ft*5+d+w))*.3,-d+w,0,q+w,0,.8)}
-   else if(k==='mlyn'){put('fStojak',x,Y,-d,0,sg*.35,0,1);put('fKolo',x,Y+6,-d,0,sg*.35,S.ft*.5*sg,1)}
-   else{put(k==='namiot'?'fNamiot':'fNamiot2',x,Y,-d,0,q,0,1);if(d<S.d+55)put('fLudzie',sg*3.1,Y+Math.abs(Math.sin(S.ft*5+d))*.3,-d+4.5,0,q,0,.8)}
-   put('drzewo',sg*(15+q%3),Y,-d+5,0,q,0,1.25);if((q+(sg>0))%2)put(k==='mlyn'?'fNamiot':'fStragan',sg*20,Y,-d+2,0,-sg*1.2,0,1.1);
+  for(const sg of[-1,1]){const k=FEST[(q*2+(sg>0?1:0)+S.festN)%6],x=sg*8.6,h=q*7+(sg>0?3:0);
+   if(k==='stragany')for(const w of[-3,2.6]){put('fStragan',sg*5.9,Y,-d+w,0,-sg*1.57,0,1);if(bl)cienF(sg*5.9,Y,-d+w,1.9,2.5)}
+   else if(k==='mlyn'){put('fStojak',x+sg*.6,Y,-d,0,sg*.35,0,1);put('fKolo',x+sg*.6,Y+6,-d,0,sg*.35,S.ft*.5*sg,1);if(bl)cienF(x+sg*.6,Y,-d,4.6,2.6)}
+   else{put(k==='namiot'?'fNamiot':'fNamiot2',x,Y,-d,0,q*.8,0,.95);if(bl)cienF(x,Y,-d,5.9)}
+   // płotek wzdłuż alejki z przerwą na wejście, kwitnące krzaki i drzewa w różnych odstępach
+   if(k!=='stragany'&&d<S.d+75)for(const w of[-4.4,4.4])put('plotek',sg*3.9,Y,-d+w,0,1.5708,0,.9);
+   if(d<S.d+80){put('krzak',sg*(k==='stragany'?9.2:4.9),Y,-d+5.9,0,h,0,.9+h%3*.14);put('krzak',sg*(13.2+h%4),Y,-d-1.5,0,h*2,0,1.15+h%2*.3)}
+   put(h%3?'drzewo':'topola',sg*(15.5+h%4),Y,-d+5+h%3,0,h,0,1.15+h%5*.1);if(bl)cienF(sg*(15.5+h%4),Y,-d+5+h%3,2.6);put(h%2?'topola':'drzewo',sg*(22+h%6),Y,-d-2-h%4,0,h*3,0,1.3+h%3*.2);put('drzewo',sg*(31+h%7),Y,-d+2,0,h*5,0,1.7);
    if((q+(sg>0?1:0))%3===0)put(q%2?'balonC':(q%4?'balonA':'balonB'),sg*(12.5+q*5%4),1.5+(q*7%3)*1.3+Math.sin(S.ft*.8+q)*.4,-d-3,0,q,0,1.15)}
-  put('fGirlanda',0,Y,-d+6.4,0,0,0,1);if(q%3===0)put('cloud',(q%2?1:-1)*(15+q*7%6),-1+q*5%3,-d-6,0,q,0,1.1)}}
+  put('fGirlanda',0,Y,-d+6.4,0,0,0,1);if(q%3===0)put('cloud',(q%2?1:-1)*(16+q*7%7),1+q*5%4,-d-6,0,q%2*3.14,0,1.1)}}
 
 // ================= RYSOWANIE =================
 const CP=new T.Vector3(0,10,13),CL=new T.Vector3,cp=new T.Vector3,ct=new T.Vector3;
@@ -497,9 +509,9 @@ let shT=0,shS=0;let DT=0;function view(dt){const CU=state==='cut'||state==='menu
  // podłoga bieżącego miejsca (za drzwiami od razu nowa)
  {const f=floors[S.place];f.visible=!S.sky;const a=Math.ceil((S.d-18)/(TILE*2))*TILE*2;f.position.set(0,0,-a-CFG.half*10)}
  for(const w of S.walls)for(let d=Math.max(Math.floor(w.a/4)*4,Math.floor((S.d-20)/4)*4);d<Math.min(w.b,S.d+(widok&&SUF.mat[w.p]?DAL:84));d+=4)for(const s of[-1,1])put(widok&&w.p!=='zjezd'?'v_'+w.p+sciana(w.p,d/4,s)+(d>S.d+34?'F':''):'w_'+PLACES[w.p].walls,s*(CFG.half+.15),0,-d-2,0,s>0?0:Math.PI,0,1);
- for(const w of S.walls)if(SUF.mat[w.p])for(let d=Math.max(Math.floor(w.a/4),Math.floor((S.d-12)/4))*4;d<Math.min(w.b,S.d+70);d+=4)for(const s of[-1,1])put('kat',s*5.6,.02,-d-2,0,s>0?Math.PI:0,0,1);
- if(widok)for(const w of S.walls){if(!SUF.mat[w.p])continue;const n=Math.round((w.b-w.a)/SKLEP.len),L=(w.b-w.a)/n;for(let i=Math.max(0,Math.floor((S.d-16-w.a)/L));i<n;i++){const d=w.a+i*L;if(d>S.d+DAL)break;put('d_'+w.p,0,0,-d,0,0,0,1,1,L/SKLEP.len);put('slonce',.5,.03,-d-L/2,0,0,0,7,1,8.5);}}
- {const g=gate?.done&&gate.slots[0].k!=='dach',d=g?gate.d:S.end;if(!g)szczyt.material=SUF.end[S.place]||szczyt.material;szczyt.visible=!!(widok&&(g?gate.sz:SUF.end[S.place]&&!S.sky)&&d<S.d+DAL);szczyt.position.set(0,g?gate.sink*.9:0,-d-.45)}
+ for(const w of S.walls)if(SUF.mat[w.p])for(let d=Math.max(Math.floor(w.a/4),Math.floor((S.d-12)/4))*4;d<Math.min(w.b,S.d+70);d+=4)for(const s of[-1,1]){put('kat',s*5.6,.02,-d-2,0,s>0?Math.PI:0,0,1);if(widok&&s<0&&sciana(w.p,d/4,s)==='Okno')put('sloncO',-5.45,.035,-d-2,0,0,0,1)}
+ if(widok)for(const w of S.walls){if(!SUF.mat[w.p])continue;const n=Math.round((w.b-w.a)/SKLEP.len),L=(w.b-w.a)/n;for(let i=Math.max(0,Math.floor((S.d-16-w.a)/L));i<n;i++){const d=w.a+i*L;if(d>S.d+DAL)break;put('d_'+w.p,0,0,-d,0,0,0,1,1,L/SKLEP.len);put('r_'+w.p,0,0,-d,0,0,0,1,1,L/SKLEP.len);put('slonce',0,.03,-d,0,0,0,1,1,L/SKLEP.len);}}
+ {const g=gate?.done&&gate.slots[0].k!=='dach',d=g?gate.d:S.end;if(!g&&SUF.end[S.place]){szczyt.material=SUF.end[S.place];szRama.geometry=SUF.ramaSz[S.place]}szczyt.visible=!!(widok&&(g?gate.sz:SUF.end[S.place]&&!S.sky)&&d<S.d+DAL);szczyt.position.set(0,g?gate.sink*.9:0,-d-.45)}
  S.walls=S.walls.filter(w=>w.b>S.d-24);
  if(S.spi)for(let d=Math.floor((S.d-10)/13)*13;d<Math.min(S.end-8,S.d+84);d+=13){const q=Math.round(d/13),s=q%2?1:-1;if(d>S.start+6)put('cloud',s*(10.5+(q*7%5)),-1.2+(q*5%4)*.9,-d,0,q,0,1+(q*3%3)*.25)}
  for(const i of items)if(i.on){if(i.t==='mon')put('monL',i.x,wys(i)+Math.sin(S.t*4+i.d)*.12,-i.d,1.5708,0,S.t*4+i.d*.3,3.2*cl(1-(S.d-i.d-.3)/1.2,.001,1));else if(i.t==='antena')put('antena',i.x,wys(i)-1.4+Math.sin(S.t*2+i.d)*.12,-i.d,0,i.d,Math.sin(S.t*1.6+i.d)*.1,1);else if(i.t==='latawiec')put('latawiec',i.x+Math.sin(S.t*1.7+i.ph)*.3,wys(i)+.15+Math.sin(S.t*2.3+i.ph)*.15,-i.d,-.15,Math.sin(S.t*1.3+i.ph)*.35,Math.sin(S.t*2+i.ph)*.22,1.05*wyl(i.d));else if(i.sx===undefined&&i.t.startsWith('balon')){const u=i.bt?S.ft-i.bt:9,k=u<1?Math.sin(u*16)*.13*(1-u):0,g=wyl(i.d);put(i.t,i.x+Math.sin(S.t*.9+i.ph)*.25,wys(i)-.6+Math.sin(S.t*1.1+i.ph)*.18-Math.max(0,S.d-i.d-1.2)*.75,-i.d,0,i.ry,Math.sin(S.t*.8+i.ph)*.05,g*(1+k),g*(1-k),g*(1+k))}else if(i.t==='ball')put('ball',i.x,.95+Math.sin(S.t*5)*.16,-i.d,.5,S.t*2.4,0,.72*wyl(i.d));else if(i.sx){const g=wyl(i.d);put(typ(i),i.x,0,-i.d,0,0,0,i.sx*g,g,g)}else put(typ(i),i.x,i.y,-i.d,i.rx,i.ry,i.rz,i.s*wyl(i.d))}
@@ -536,6 +548,7 @@ let shT=0,shS=0;let DT=0;function view(dt){const CU=state==='cut'||state==='menu
  else{const rg=S.rg=damp(S.rg||0,S.ride>0?1:0,5,dt),dp=S.dip||0;cp.set(S.x*mixf(.42,.66,nk),ky+rg*mixf(.9,.7,nk)-dp*mixf(1.2,.6,nk),z+kz+rg*1);ct.set(S.x*mixf(.34,.6,nk)+(S.curve||0)*mixf(1.9,.7,nk),mixf(1,land?1.9:1.1,nk)-dp*.4,z-mixf(5.6,land?6.5:5.5,nk));{const q=S.cs=damp(S.cs||0,S.sky?1:0,2.5,dt);cp.y+=(S.fy||0)*.4-q*1.3;cp.z+=q*.8;ct.y+=q*1.2+(S.fy||0)*.3}const k=T0<.9?1-Math.exp(-7*dt):1;const oz=CP.z;CP.lerp(cp,k);CL.lerp(ct,k);if(T0<.9){CP.z=mixf(oz-(S.cur||0)*dt,cp.z,1-Math.exp(-7*dt));CL.z=mixf(CL.z,ct.z,.4)}}
  shake*=Math.exp(-6*dt);shT+=dt;shS=damp(shS,Math.min(shake,.3),30,dt);cam.position.copy(CP).add(VS.set(Math.sin(shT*47)*shS*.55,Math.sin(shT*61+1)*shS*.8,0));cam.up.set(Math.sin((S.curve||0)*mixf(.07,.02,nk)+(S.cs||0)*cl((S.vx||0)*.012,-.09,.09)),1,0);cam.lookAt(CL);
  sun.position.set(-7+3.4*swk,17+2*swk,z+5-5.5*swk);sun.target.position.set(0,0,z-4);
+ niebo.visible=!!(widok||S.sky);niebo.position.set(cam.position.x,cam.position.y-50*swk-(1-swk)*mixf(64,57,S.cs||0),cam.position.z);if(state==='run'&&!paused)niebo.rotation.y+=bend.value.x*2*(S.cur||S.v)*dt*.6+dt*.0015;
  $('hud').style.opacity=CU||$('end').classList.contains('on')||state==='over'&&S.over>.8?0:1;drawHud();zadBieg();popStep(dt);{const q=state==='run'?cl(1-S.gap/3,0,1)*.9:0,d=$('danger');d.style.opacity=q;d.style.visibility=q>.01?'visible':'hidden'}$('hint').style.opacity=state==='run'&&S.hint>0&&!S.moved?1:0;nope=Math.max(0,nope-dt);$('tap').style.opacity=state==='run'&&(S.tip>0&&S.balls||S.sky&&trikN<2&&!S.fl.trik&&!S.trik&&S.ft>1.5&&S.ft<5.5)?1:0;
  // szerszy obraz przy większej prędkości
  const fk=state==='run'?cl(((S.cur||S.v)/S.v-1)*26,0,widok?5:9):0;S.fov=damp(S.fov||0,fk,5,dt);cam.fov=baseFov+S.fov;cam.updateProjectionMatrix();
