@@ -80,7 +80,7 @@ for(const k in props)pool(k,props[k],CAP[k]||24,MAT,!/^(dom|cloud|w[A-Z]|drzewo|
 {const w=makeWalls();pool('w_sklep',w.sklep,70,MAT,false);pool('w_bank',w.bank,70,MAT,false);pool('w_muzeum',w.muzeum,70,MAT,false);pool('w_zjezd',w.zjezd,70,MAT,false)}
 // przytulny widok: sklepienie ze świetlikami, plamy słońca na podłodze i ściana szczytowa z oknem nad drzwiami
 const SUF=makeCeiling(),szczyt=new T.Mesh(SUF.szczyt,SUF.end.sklep);szczyt.frustumCulled=false;szczyt.visible=false;sc.add(szczyt);
-{const w=makeWalls2();for(const k in w)pool('v_'+k,w[k],w[k]&&/F$/.test(k)?40:/[A-Z]/.test(k)?14:/sklep/.test(k)?24:52,MAT,false);for(const k in SUF.mat)pool('d_'+k,SUF.geo,24,SUF.mat[k],false);
+{const w=makeWalls2();for(const k in w)pool('v_'+k,w[k],w[k]&&/F$/.test(k)?40:/[A-Z]/.test(k)?14:24,MAT,false);for(const k in SUF.mat)pool('d_'+k,SUF.geo,24,SUF.mat[k],false);
  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),G=g.createRadialGradient(64,64,20,64,64,63);G.addColorStop(0,'rgba(255,226,150,.5)');G.addColorStop(.7,'rgba(255,214,130,.34)');G.addColorStop(1,'rgba(255,205,120,0)');g.fillStyle=G;g.fillRect(0,0,128,128);g.globalCompositeOperation='destination-out';g.strokeStyle='#0006';g.lineWidth=4;for(let i=0;i<4;i++){const a=i/4*3.1416+.39;g.beginPath();g.moveTo(64-64*Math.cos(a),64-64*Math.sin(a));g.lineTo(64+64*Math.cos(a),64+64*Math.sin(a));g.stroke()}
  pool('slonce',new T.PlaneGeometry(1,1,1,4).rotateX(-Math.PI/2),24,bendy(new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.3})),false).m.receiveShadow=false}
 const WIN=document.createElement('div');let wno=-1;
@@ -91,16 +91,16 @@ const WIN=document.createElement('div');let wno=-1;
 // bez mgły: posadzka lekko opada, więc dalszy ciąg korytarza sam chowa się za horyzontem; do tej odległości rysuję ściany i sklepienie
 const DAL=150;
 // co 12 metrów ścianę z półkami zastępuje coś innego, po obu stronach korytarza w innym miejscu
-const EXTRA={sklep:['Okno','Wneka','Okno','Kasa']},mod=(a,b)=>((a%b)+b)%b;
-const sciana=(p,i,s)=>{const E=EXTRA[p],j=i+(s>0?2:0);return E&&mod(j,3)===0?E[mod(j/3+(s>0?2:0),4)]:p!=='bank'?mod(i+Math.floor(j/3)+(s>0?1:0),3):i+(s>0?1:0)&1};
+const EXTRA={sklep:['Okno','Wneka','Okno','Kasa'],bank:['Okno','Skarbiec','Kasa','Skarbiec'],muzeum:['Okno','Rzezba','Okno','Zbroja']},mod=(a,b)=>((a%b)+b)%b;
+const sciana=(p,i,s)=>{const E=EXTRA[p],j=i+(s>0?2:0);return E&&mod(j,3)===0?E[mod(j/3+(s>0?2:0),4)]:mod(i+Math.floor(j/3)+(s>0?1:0),3)};
 // w sklepie przeszkody są z ciemnego drewna
-const DREW={filar:'filarS',mur:'murS',lada:'ladaS'},typ=i=>i.pl==='sklep'&&DREW[i.t]||i.t;
+const DREW={filar:1,mur:1,lada:1},SUFX={sklep:'S',bank:'B',muzeum:'M'},typ=i=>DREW[i.t]&&SUFX[i.pl]?i.t+SUFX[i.pl]:i.t;
 // miękki cień tuż pod przedmiotem: rzeczy stoją na podłodze, a nie unoszą się nad nią
 const STOPY={};for(const k in props){const g=props[k];g.computeBoundingBox();const b=g.boundingBox;STOPY[k]=[(b.max.x-b.min.x)*.5,(b.max.z-b.min.z)*.5]}
 {const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),G=g.createRadialGradient(32,32,6,32,32,32);G.addColorStop(0,'rgba(74,32,18,.62)');G.addColorStop(.55,'rgba(74,32,18,.4)');G.addColorStop(1,'rgba(74,32,18,0)');g.fillStyle=G;g.fillRect(0,0,64,64);pool('cien',new T.PlaneGeometry(2,2,1,1).rotateX(-Math.PI/2),90,bendy(new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false})),false).m.receiveShadow=false}
 // wewnątrz światło jest mocniejsze i cienie głębsze, a na zjeżdżalni i w locie jasno jak na dworze
 const hemi=sc.children.find(o=>o.isHemisphereLight),SW={w:[3.3,.6,.3],z:[2.6,1.1,.48]},S1=new T.Color('#ffd9a6'),H1=hemi.color.clone();let xr=0;sun.color.copy(S1);pools.slonce.m.material.opacity=.42;let swk=1;
-function swiatlo(dt){matU.value=damp(matU.value,S.place==='sklep'?1:0,4,dt);swk=damp(swk,SUF.mat[S.place]&&!S.sky?1:0,3,dt);const q=i=>mixf(SW.z[i],SW.w[i],swk);sun.intensity=q(0);hemi.intensity=q(1);sc.environmentIntensity=q(2);
+function swiatlo(dt){matU.value=damp(matU.value,SUF.mat[S.place]?1:0,4,dt);swk=damp(swk,SUF.mat[S.place]&&!S.sky?1:0,3,dt);const q=i=>mixf(SW.z[i],SW.w[i],swk);sun.intensity=q(0);hemi.intensity=q(1);sc.environmentIntensity=q(2);
  // mgła została tylko na dworze (lot, zjeżdżalnia) i w dawnym widoku. Przy x3 i alarmie barwi się samo światło.
  const k=widok*swk;sc.fog.near=26+k*900;sc.fog.far=82+k*2400;const run=state==='run';xr=damp(xr,run&&S.rush>0&&S.ride<=0?k:0,4,dt);const al=run&&S.alarm?k*(.3+.2*Math.sin(S.alarm*4.2)):0;
  hemi.color.copy(H1).lerp(RC,xr*.9).lerp(AC,al*1.5);sun.color.copy(S1).lerp(RC,xr*.6).lerp(AC,al);
@@ -206,7 +206,7 @@ function spawn(){const P=PLACES[S.place],far=S.d+78;if(S.sky||S.spi){S.sky?spawn
    else if(free.length&&(tz||R()<(W.n===W.N?.65:.35)))add(L(),LX[pick(free)]+rr(-.3,.3),d+rr(-1,1),{ry:rr(-.6,.6)})}
   if(!S.sign&&S.t>6&&R()<.02){S.sign=1;add('sign',S.lane<2?3.6:-3.6,d+1.5,{})}
   S.next+=inS?2.5:3.1}
- while(S.wallNext<Math.min(far-4,S.end-5)){for(const s of[-1,1])if(R()<P.pw&&!items.some(o=>o.on&&!o.wall&&o.x*s>3&&ITEMS[o.t].k!=='L'&&Math.abs(o.d-S.wallNext)<(o.t==='dino'?3:2.1))){const t=pick(P.wall),sh=/^(shelf|obraz|rama)/.test(t),D=P.brzeg?Math.round((S.wallNext-2)/4)*4+2:S.wallNext;if(P.brzeg&&items.some(o=>o.on&&o.wall===s&&Math.abs(o.d-D)<3))continue;add(t,s*(P.brzeg?5.25:sh?5:4.75),D,{ry:sh?(s>0?0:Math.PI):-s*Math.PI/2,wall:s,w:P.brzeg?.75:.5,dd:sh?1.15:t==='desk'?1.1:.75})}S.wallNext+=2.75}
+ while(S.wallNext<Math.min(far-4,S.end-5)){for(const s of[-1,1])if(R()<P.pw&&!items.some(o=>o.on&&!o.wall&&o.x*s>3&&ITEMS[o.t].k!=='L'&&Math.abs(o.d-S.wallNext)<(o.t==='dino'?3:2.1))){const t=pick(P.wall),sh=/^(shelf|obraz|rama)/.test(t),D=P.brzeg?Math.round((S.wallNext-2)/4)*4+2:S.wallNext;if(P.brzeg&&(typeof sciana(S.place,(D-2)/4,s)==='string'||items.some(o=>o.on&&o.wall===s&&Math.abs(o.d-D)<3)))continue;add(t,s*(P.brzeg?5.25:sh?5:4.75),D,{ry:sh?(s>0?0:Math.PI):-s*Math.PI/2,wall:s,w:P.brzeg?.75:.5,dd:sh?1.15:t==='desk'?1.1:.75})}S.wallNext+=2.75}
  if(!gate&&S.end<S.d+(widok&&SUF.mat[S.place]?120:80))showGate()}
 
 // ================= DRZWI =================
@@ -489,14 +489,14 @@ let shT=0,shS=0;let DT=0;function view(dt){const CU=state==='cut'||state==='menu
  const first=S.walls.find(w=>w.b>S.d-14)||S.walls[0];
  // podłoga bieżącego miejsca (za drzwiami od razu nowa)
  {const f=floors[S.place];f.visible=!S.sky;const a=Math.ceil((S.d-18)/(TILE*2))*TILE*2;f.position.set(0,0,-a-CFG.half*10)}
- for(const w of S.walls)for(let d=Math.max(Math.floor(w.a/4)*4,Math.floor((S.d-20)/4)*4);d<Math.min(w.b,S.d+(widok&&SUF.mat[w.p]?DAL:84));d+=4)for(const s of[-1,1])put(widok&&w.p!=='zjezd'?'v_'+w.p+sciana(w.p,d/4,s)+(w.p==='sklep'&&d>S.d+34?'F':''):'w_'+PLACES[w.p].walls,s*(CFG.half+.15),0,-d-2,0,s>0?0:Math.PI,0,1);
+ for(const w of S.walls)for(let d=Math.max(Math.floor(w.a/4)*4,Math.floor((S.d-20)/4)*4);d<Math.min(w.b,S.d+(widok&&SUF.mat[w.p]?DAL:84));d+=4)for(const s of[-1,1])put(widok&&w.p!=='zjezd'?'v_'+w.p+sciana(w.p,d/4,s)+(d>S.d+34?'F':''):'w_'+PLACES[w.p].walls,s*(CFG.half+.15),0,-d-2,0,s>0?0:Math.PI,0,1);
  for(const w of S.walls)if(SUF.mat[w.p])for(let d=Math.max(Math.floor(w.a/4),Math.floor((S.d-12)/4))*4;d<Math.min(w.b,S.d+70);d+=4)for(const s of[-1,1])put('kat',s*5.6,.02,-d-2,0,s>0?Math.PI:0,0,1);
  if(widok)for(const w of S.walls){if(!SUF.mat[w.p])continue;const n=Math.round((w.b-w.a)/SKLEP.len),L=(w.b-w.a)/n;for(let i=Math.max(0,Math.floor((S.d-16-w.a)/L));i<n;i++){const d=w.a+i*L;if(d>S.d+DAL)break;put('d_'+w.p,0,0,-d,0,0,0,1,1,L/SKLEP.len);put('slonce',.5,.03,-d-L/2,0,0,0,7,1,8.5);}}
  {const g=gate?.done&&gate.slots[0].k!=='dach',d=g?gate.d:S.end;if(!g)szczyt.material=SUF.end[S.place]||szczyt.material;szczyt.visible=!!(widok&&(g?gate.sz:SUF.end[S.place]&&!S.sky)&&d<S.d+DAL);szczyt.position.set(0,g?gate.sink*.9:0,-d-.45)}
  S.walls=S.walls.filter(w=>w.b>S.d-24);
  if(S.spi)for(let d=Math.floor((S.d-10)/13)*13;d<Math.min(S.end-8,S.d+84);d+=13){const q=Math.round(d/13),s=q%2?1:-1;if(d>S.start+6)put('cloud',s*(10.5+(q*7%5)),-1.2+(q*5%4)*.9,-d,0,q,0,1+(q*3%3)*.25)}
  for(const i of items)if(i.on){if(i.t==='mon')put('monL',i.x,wys(i)+Math.sin(S.t*4+i.d)*.12,-i.d,1.5708,0,S.t*4+i.d*.3,3.2*cl(1-(S.d-i.d-.3)/1.2,.001,1));else if(i.t==='antena')put('antena',i.x,wys(i)-1.4+Math.sin(S.t*2+i.d)*.12,-i.d,0,i.d,Math.sin(S.t*1.6+i.d)*.1,1);else if(i.t==='latawiec')put('latawiec',i.x+Math.sin(S.t*1.7+i.ph)*.3,wys(i)+.15+Math.sin(S.t*2.3+i.ph)*.15,-i.d,-.15,Math.sin(S.t*1.3+i.ph)*.35,Math.sin(S.t*2+i.ph)*.22,1.05*wyl(i.d));else if(i.sx===undefined&&i.t.startsWith('balon')){const u=i.bt?S.ft-i.bt:9,k=u<1?Math.sin(u*16)*.13*(1-u):0,g=wyl(i.d);put(i.t,i.x+Math.sin(S.t*.9+i.ph)*.25,wys(i)-.6+Math.sin(S.t*1.1+i.ph)*.18-Math.max(0,S.d-i.d-1.2)*.75,-i.d,0,i.ry,Math.sin(S.t*.8+i.ph)*.05,g*(1+k),g*(1-k),g*(1+k))}else if(i.t==='ball')put('ball',i.x,.95+Math.sin(S.t*5)*.16,-i.d,.5,S.t*2.4,0,.72*wyl(i.d));else if(i.sx){const g=wyl(i.d);put(typ(i),i.x,0,-i.d,0,0,0,i.sx*g,g,g)}else put(typ(i),i.x,i.y,-i.d,i.rx,i.ry,i.rz,i.s*wyl(i.d))}
- if(widok)for(const i of items)if(i.on&&i.pl==='sklep'&&i.y<.1&&i.t!=='ball'&&i.d<S.d+48&&i.d>S.d-5){const f=STOPY[typ(i)],g=wyl(i.d),q=Math.abs(Math.sin(i.ry)),a=(i.sx||i.s)*g;put('cien',i.x,.028,-i.d,0,0,0,(f[0]*(1-q)+f[1]*q)*1.45*a+.12,1,(f[1]*(1-q)+f[0]*q)*1.45*(i.sx?g:a)+.12)}
+ if(widok)for(const i of items)if(i.on&&SUFX[i.pl]&&i.y<.1&&i.t!=='ball'&&i.d<S.d+48&&i.d>S.d-5){const f=STOPY[typ(i)],g=wyl(i.d),q=Math.abs(Math.sin(i.ry)),a=(i.sx||i.s)*g;put('cien',i.x,.028,-i.d,0,0,0,(f[0]*(1-q)+f[1]*q)*1.45*a+.12,1,(f[1]*(1-q)+f[0]*q)*1.45*(i.sx?g:a)+.12)}
  SX=S.x;SY=1+Math.max(0,tobo.root.position.y);SK=state==='run'?CP.z+S.d:0;
  for(const b of bits){if(b.fall){const s=b.fall;put(b.k,b.x-s*Math.sin(b.a)*.35,.12*Math.sin(b.a),b.z,0,b.ry,(s>0?1:1)*b.a*(1),1)}else if(b.piv){EU.set(b.rx,b.ry,b.rz);VP.set(0,-b.piv,0).applyEuler(EU);put(b.k,b.x+VP.x,b.y+b.piv*.3+VP.y+.3,b.z+VP.z,b.rx,b.ry,b.rz,b.s*odslon(b.x,b.y+.3,b.z))}else put(b.k,b.x,b.y,b.z,b.rx,b.ry,b.rz,b.s*Math.min(1,(9-b.t)*2)*odslon(b.x,b.y,b.z))}
  for(const p of krople){const g=p.s*Math.min(1,p.t*9+.35),v=cl(Math.abs(p.vy)*.06,0,.5);put('kropla',p.x,p.y,p.z,0,0,-Math.sign(p.vx)*.4,g*(1-v*.4),g*(1+v),g)};if(S.place==='zjezd'){const t=floors.zjezd.material.map;t.offset.y=(t.offset.y-DT*1.1)%1}
