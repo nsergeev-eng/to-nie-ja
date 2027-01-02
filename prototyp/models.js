@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from './lib/RoundedBoxGeometry.js';
 import DATA from './elephant-data.js';
+import {wstawBaku} from './baku.js';
 
 // ---------- wyginanie świata (zakręty i zjazdy) ----------
 export const bend={value:new T.Vector2(0,0)};
@@ -31,7 +32,7 @@ if(uHole.z>.5){vec2 p=vec2(vH.x-uHole.x,vH.y-.05)/uHole.y;float a=atan(p.y-1.3,p
  m.side=T.DoubleSide;m.customProgramCacheKey=()=>'holey';return m}
 
 // ---------- atlas wzorów i kolorów ----------
-const COL={white:'#ffffff',cream:'#fff6e6',blue:'#3568c9',teal:'#3dbfae',gold:'#ffc21f',pig:'#ffb83a',wood:'#b8713f',wood2:'#83492a',red:'#ec6248',ink:'#2b2140',mint:'#a9dcc3',mint2:'#6fb79a',green:'#2f8a72',green2:'#3fa487',stone:'#77748a',stone2:'#55526a',steel:'#8d9bb0',steel2:'#4d596e',chmura:'#dbe6f6',leaf:'#58b368',las:'#3f9560',pot:'#e0784f',card:'#dca668',card2:'#c48a4c',mar1:'#22604f',mar2:'#143f35',mar3:'#57407c',mar4:'#37264f',mar5:'#58a98e',dab:'#6b3a22',dab2:'#4e2817',bill:'#8fd6a0',butter:'#ffe25e',ball:'#7d4bd0',butter2:'#ffd23a',foil:'#dfe9f5',brown:'#a4513c',brown2:'#bd6a50',sky:'#9cc7ef',sky2:'#5f93d6',pink:'#ff9db0',screen:'#bff3ff',violet:'#6a3fc0',violet2:'#8d63dc',air:'#7cc4f2',air2:'#4fa3e3',lila:'#c3b2e0',lila2:'#a892cf',wine:'#a8324f',bone:'#fff3d6',bone2:'#ecd9ad',marble:'#f4f1f8',grass:'#8fce72',grass2:'#74b95c',sand:'#f3dba6',giraf:'#ffc65a',tynk:'#f3d7a4',slon:'#8f93ad',banan:'#ffe14a'};
+const COL={white:'#ffffff',cream:'#fff6e6',blue:'#3568c9',teal:'#3dbfae',gold:'#ffc21f',pig:'#ffb83a',pig2:'#f0982c',wood:'#b8713f',wood2:'#83492a',red:'#ec6248',ink:'#2b2140',mint:'#a9dcc3',mint2:'#6fb79a',green:'#2f8a72',green2:'#3fa487',stone:'#77748a',stone2:'#55526a',steel:'#8d9bb0',steel2:'#4d596e',chmura:'#dbe6f6',leaf:'#58b368',las:'#3f9560',pot:'#e0784f',card:'#dca668',card2:'#c48a4c',mar1:'#22604f',mar2:'#143f35',mar3:'#57407c',mar4:'#37264f',mar5:'#58a98e',dab:'#6b3a22',dab2:'#4e2817',bill:'#8fd6a0',butter:'#ffe25e',ball:'#7d4bd0',butter2:'#ffd23a',foil:'#dfe9f5',brown:'#a4513c',brown2:'#bd6a50',sky:'#9cc7ef',sky2:'#5f93d6',pink:'#ff9db0',screen:'#bff3ff',violet:'#6a3fc0',violet2:'#8d63dc',air:'#7cc4f2',air2:'#4fa3e3',lila:'#c3b2e0',lila2:'#a892cf',wine:'#a8324f',bone:'#fff3d6',bone2:'#ecd9ad',marble:'#f4f1f8',grass:'#8fce72',grass2:'#74b95c',sand:'#f3dba6',giraf:'#ffc65a',tynk:'#f3d7a4',slon:'#8f93ad',banan:'#ffe14a'};
 const names=Object.keys(COL),PAT=['wave','dots','flower','inv','orange','no','lux','moneta','ob1','ob2','ob3','ob4'];
 const AH=1536,REC={wave:[0,0,512],dots:[512,0,512],flower:[0,256,512],inv:[512,256,512],orange:[0,512,512],no:[512,512,256],lux:[0,1024,512],moneta:[512,1024,256],ob1:[0,1280,256],ob2:[256,1280,256],ob3:[512,1280,256],ob4:[768,1280,256]};
 const uvOf={};
@@ -205,7 +206,7 @@ export function makeProps(){const pi=Math.PI,o={};
  // odłamki
  o.shard=B().add(lathe(P2.slice(1,6),5,0,1.15),'wave',[0,-.35,-.25],undefined,1,.9).geo;o.shardB=B().add(lathe(PP.slice(1),5,0,1.3),'inv',[-.1,0,-.25],undefined,1.2,.9).geo;o.shardO=B().add(lathe(PV.slice(1,7),5,0,1.1),'orange',[0,-.45,-.25],undefined,1,.9).geo;
  o.plank=B().box(1.1,.1,.28,'wood',undefined,undefined,0,.02).geo;o.chip=B().box(.42,.1,.2,'card2',undefined,undefined,0,.02).geo;const moneta=n=>{const b=B();b.add(new T.LatheGeometry([[.168,.02],[.176,.036],[.194,.036],[.206,.022],[.206,-.022],[.194,-.036],[.176,-.036],[.168,-.02]].reverse().map(p=>new T.Vector2(...p)),n),'gold',undefined,undefined,1,.8);for(const q of[1,-1])b.add(new T.CircleGeometry(.178,n),'moneta',[0,q*.021,0],q>0?[-pi/2,0,0]:[-pi/2,pi,0],1,.5);return b.geo};o.coin=moneta(12);o.monL=moneta(26);o.bill=B().box(.5,.02,.26,'bill',undefined,undefined,0,.005).geo;o.leafy=B().sph('leaf',undefined,[.1,.3,.03],.1,undefined,7).geo;o.metal=B().box(.5,.35,.08,'sky2',undefined,undefined,.3,.03).geo;o.stoney=B().add(new T.DodecahedronGeometry(.3),'stone').geo;
- return o}
+ wstawBaku(o,{REC,AH,uvOf});return o}
 
 // ---------- ściany ----------
 export function makeWalls(){const mk=(a,b,c,d)=>{const k=B();k.box(.3,5.6,4,a,[0,2.8,0],undefined,0,.01);k.box(.36,.5,4,b,[0,.25,0],undefined,0,.01);k.box(.36,.2,4,c,[0,5.5,0],undefined,0,.01);k.box(.34,2.2,2.9,d,[-.02,3.6,0],undefined,0,.04);return k.geo};return{sklep:mk('card','pot','wood','card2'),bank:mk('mint','green2','cream','mint2'),muzeum:mk('lila','wine','gold','lila2'),zjezd:(()=>{const b=B(),P=[];for(let i=0;i<=8;i++){const a=-1.5708+i/8*1.45;P.push([-1.55+1.75*Math.cos(a),1.78+1.75*Math.sin(a)])}for(const[q,c]of[[-1,'red'],[1,'cream']]){const S=new T.Shape();P.forEach((p,i)=>i?S.lineTo(...p):S.moveTo(...p));[...P].reverse().forEach(p=>S.lineTo(p[0]+.16,p[1]-.14));S.closePath();b.add(new T.ExtrudeGeometry(S,{depth:2,bevelEnabled:false}),c,[0,0,q<0?-2:0],undefined,1,.5)}b.cyl(.17,.17,4,'gold',[.22,1.66,0],[Math.PI/2,0,0],.7,10);return b.geo})()}}
